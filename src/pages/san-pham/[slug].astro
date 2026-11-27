@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Placeholder from '../../components/Placeholder.astro';
+import ProductImage from '../../components/ProductImage.astro';
 import { products, formatPrice } from '../../lib/products';
 import { company, priceNote } from '../../config';
 
@@ -30,8 +30,8 @@ const OPEN_GROUPS = 3;
 
     <article class="product">
       <div class="gallery">
-        <div class="stage">
-          {p.images.length ? <img id="main-img" src={p.images[0]} alt={p.name} width="640" height="640" /> : <Placeholder model={p.model} />}
+        <div class:list={['stage', { illu: !p.images.length }]}>
+          <ProductImage p={p} size={640} eager id="main-img" />
         </div>
         {
           p.images.length > 1 && (
@@ -45,10 +45,11 @@ const OPEN_GROUPS = 3;
           )
         }
         {p.imageIsSimilar && <p class="img-note">Ảnh minh họa cùng dòng sản phẩm, mẫu giao thực tế có thể khác.</p>}
+        {!p.images.length && <p class="img-note">Ảnh minh họa phòng học STEM. Ảnh chụp thực tế của thiết bị đang được cập nhật.</p>}
       </div>
 
       <div class="summary">
-        <span class="tag">{p.category.name}</span>
+        <p class="code">{p.model}</p>
         <h1>{p.name}</h1>
 
         <div class="price-box">
@@ -66,9 +67,9 @@ const OPEN_GROUPS = 3;
           }
           {priceNote && p.price !== null && <p class="price-note">{priceNote}</p>}
           <div class="actions">
-            {zaloLink && <a class="btn btn-amber" href={zaloLink}>Nhắn Zalo đặt hàng</a>}
+            {zaloLink && <a class="btn" href={zaloLink}>Nhắn Zalo đặt hàng</a>}
             {company.phone && <a class="btn btn-ghost" href={`tel:${company.phone.replace(/\s/g, '')}`}>Gọi {company.phone}</a>}
-            {!zaloLink && !company.phone && <a class="btn btn-amber" href="#lien-he">Liên hệ đặt hàng</a>}
+            {!zaloLink && !company.phone && <a class="btn" href="#lien-he">Liên hệ đặt hàng</a>}
           </div>
         </div>
 
@@ -123,7 +124,7 @@ const OPEN_GROUPS = 3;
             {related.map((r) => (
               <li>
                 <a href={`/san-pham/${r.slug}/`}>
-                  <div class="r-img">{r.images[0] ? <img src={r.images[0]} alt="" width="200" height="200" loading="lazy" /> : <Placeholder model={r.model} />}</div>
+                  <div class:list={['r-img', { illu: !r.images.length }]}><ProductImage p={r} size={240} zoom /></div>
                   <span class="r-name">{r.name}</span>
                   <span class="r-price">{r.price !== null ? formatPrice(r.price) : 'Liên hệ báo giá'}</span>
                 </a>
@@ -171,28 +172,23 @@ const OPEN_GROUPS = 3;
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
     gap: 48px;
     align-items: start;
-    padding: 28px;
-    background: #fff;
-    border-radius: 20px;
   }
   .gallery {
     position: sticky;
-    top: 100px;
+    top: calc(var(--header-h) + 20px);
   }
   .stage {
     aspect-ratio: 1;
     display: grid;
     place-items: center;
+    padding: 28px;
+    border: 1px solid var(--line);
     border-radius: var(--radius);
-    background: #f7f9fc;
+    background: #fff;
     overflow: hidden;
   }
-  .stage img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    padding: 28px;
-    mix-blend-mode: multiply;
+  .stage.illu {
+    padding: 0;
   }
   .thumbs {
     display: flex;
@@ -222,17 +218,17 @@ const OPEN_GROUPS = 3;
     color: var(--ink-soft);
   }
 
-  .tag {
-    display: inline-block;
-    padding: 4px 12px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--c) 12%, #fff);
+  .code {
+    margin: 0;
+    font-family: var(--display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.1;
     color: var(--c);
-    font-size: 0.85rem;
-    font-weight: 700;
+    overflow-wrap: anywhere;
   }
   h1 {
-    margin: 14px 0 22px;
+    margin: 8px 0 22px;
     font-size: clamp(1.7rem, 3.2vw, 2.4rem);
     font-weight: 800;
     line-height: 1.15;
@@ -240,9 +236,9 @@ const OPEN_GROUPS = 3;
     text-wrap: balance;
   }
   .price-box {
-    padding: 22px 24px;
-    border-radius: var(--radius);
-    background: #fff6ec;
+    padding: 20px 0 22px;
+    border-top: 3px solid var(--ink);
+    border-bottom: 1px solid var(--line);
   }
   .price {
     margin: 0;
@@ -252,10 +248,10 @@ const OPEN_GROUPS = 3;
     gap: 8px;
   }
   .price strong {
-    font-size: clamp(2rem, 4vw, 2.6rem);
-    font-weight: 800;
-    line-height: 1.1;
-    color: var(--price);
+    font-family: var(--display);
+    font-size: clamp(2.6rem, 5vw, 3.4rem);
+    font-weight: 700;
+    line-height: 1;
     font-variant-numeric: tabular-nums;
   }
   .price strong.ask {
@@ -282,7 +278,7 @@ const OPEN_GROUPS = 3;
     padding: 0 26px;
   }
   .facts {
-    margin: 22px 0 0;
+    margin: 8px 0 0;
   }
   .facts div {
     display: grid;
@@ -290,9 +286,6 @@ const OPEN_GROUPS = 3;
     gap: 12px;
     padding: 11px 0;
     border-bottom: 1px solid var(--line);
-  }
-  .facts div:first-child {
-    border-top: 1px solid var(--line);
   }
   .facts dt {
     color: var(--ink-soft);
@@ -306,9 +299,10 @@ const OPEN_GROUPS = 3;
   /* ---------- Thông số ---------- */
   h2 {
     margin: 0 0 18px;
-    font-size: 1.6rem;
-    font-weight: 800;
-    letter-spacing: -0.015em;
+    font-family: var(--display);
+    font-size: 2.3rem;
+    font-weight: 700;
+    line-height: 1;
   }
   .specs {
     margin-top: 48px;
@@ -316,6 +310,7 @@ const OPEN_GROUPS = 3;
   }
   .group {
     background: #fff;
+    border: 1px solid var(--line);
     border-radius: var(--radius);
     overflow: hidden;
   }
@@ -329,6 +324,7 @@ const OPEN_GROUPS = 3;
     margin: 0;
     padding: 15px 20px;
     background: #fff;
+    border: 1px solid var(--line);
     border-radius: var(--radius);
   }
   summary {
@@ -397,12 +393,16 @@ const OPEN_GROUPS = 3;
     gap: 6px;
     padding: 14px;
     background: #fff;
+    border: 1px solid var(--line);
     border-radius: var(--radius);
     color: inherit;
     text-decoration: none;
   }
   .related a:hover {
-    box-shadow: 0 0 0 2px var(--c);
+    border-color: var(--c);
+  }
+  .r-img.illu {
+    margin: -14px -14px 6px;
   }
   .r-img {
     aspect-ratio: 1;
@@ -419,8 +419,9 @@ const OPEN_GROUPS = 3;
   }
   .r-price {
     margin-top: auto;
-    font-weight: 800;
-    color: var(--price);
+    font-family: var(--display);
+    font-size: 1.35rem;
+    font-weight: 700;
   }
 
   @media (max-width: 900px) {

@@ -5,14 +5,20 @@ export interface Category {
   id: string;
   name: string;
   color: string;
+  blurb: string;
 }
 
 export const categories: Category[] = [
-  { id: 'lop-hoc', name: 'Lớp học thông minh', color: '#0b57c2' },
-  { id: 'khoa-hoc', name: 'Thí nghiệm khoa học', color: '#6c2a91' },
-  { id: 'co-khi', name: 'Cơ khí và chế tạo', color: '#d9760a' },
-  { id: 'che-tao-so', name: 'Chế tạo số và điện tử', color: '#0e8577' },
+  { id: 'lop-hoc', name: 'Lớp học thông minh', color: '#0b57c2', blurb: 'Trình chiếu, ghi hình bài giảng và sạc thiết bị cho cả lớp.' },
+  { id: 'khoa-hoc', name: 'Thí nghiệm khoa học', color: '#0d7a55', blurb: 'Dụng cụ đo, kính hiển vi và bộ thí nghiệm cho môn Khoa học tự nhiên.' },
+  { id: 'co-khi', name: 'Cơ khí và chế tạo', color: '#c2540a', blurb: 'Mô hình truyền động, dụng cụ cầm tay và máy gia công cho giờ thực hành.' },
+  { id: 'che-tao-so', name: 'Chế tạo số và điện tử', color: '#6c2a91', blurb: 'In 3D, gia công CNC, linh kiện điện tử và bộ học lập trình.' },
 ];
+
+// Ảnh minh họa phòng học STEM dùng cho sản phẩm chưa có ảnh riêng.
+// Mỗi sản phẩm lấy một vùng khác nhau của ảnh (object-position) để lưới không lặp y hệt.
+export const ILLUSTRATION = '/images/minh-hoa/phong-hoc-stem.jpg';
+const illustrationFocus = ['18% 92%', '86% 92%', '40% 80%', '66% 36%', '62% 74%', '96% 42%'];
 
 // Phân nhóm theo STT trong báo giá
 const categoryByStt: Record<number, string> = {
@@ -39,6 +45,8 @@ export interface Product {
   category: Category;
   images: string[];
   imageIsSimilar: boolean;
+  /** Có giá trị khi sản phẩm chưa có ảnh riêng: vị trí cắt trong ảnh minh họa */
+  illustrationFocus: string | null;
   specGroups: SpecGroup[];
   searchText: string;
 }
@@ -69,7 +77,7 @@ function parseSpec(spec: string): SpecGroup[] {
     for (let t of parts) {
       t = t.replace(/[;.,]\s*$/, '').trim();
       if (!t) continue;
-      const m = t.match(/^([^:]{2,40}):\s*(.+)$/);
+      const m = t.match(/^([^:()]{2,40}):\s*(.+)$/);
       if (m) current().items.push({ key: m[1].trim(), text: m[2].trim(), sub });
       else current().items.push({ key: '', text: t, sub });
     }
@@ -92,6 +100,7 @@ function parseSpec(spec: string): SpecGroup[] {
   return groups.filter((g) => g.title || g.items.length);
 }
 
+let illustrationIndex = 0;
 export const products: Product[] = (raw as any[]).map((p) => {
   const parts = String(p.code_origin).split('/').map((s: string) => s.trim());
   const src = (imageSources as Record<string, any>)[p.slug];
@@ -109,6 +118,7 @@ export const products: Product[] = (raw as any[]).map((p) => {
     category,
     images: src ? src.images.map((i: any) => '/' + i.file) : [],
     imageIsSimilar: src?.match === 'similar',
+    illustrationFocus: src?.images?.length ? null : illustrationFocus[illustrationIndex++ % illustrationFocus.length],
     specGroups: parseSpec(p.spec),
     searchText: fold([p.name, model, brand, p.origin, category.name, p.spec].join(' ')).replace(/\s+/g, ' '),
   };

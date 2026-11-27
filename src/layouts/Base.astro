@@ -108,6 +108,12 @@ const year = new Date().getFullYear();
                     <span style="color:inherit">{company.address}</span>
                   </li>
                 )}
+                {company.taxCode && (
+                  <li>
+                    <span>Mã số thuế</span>
+                    <span style="color:inherit">{company.taxCode}</span>
+                  </li>
+                )}
               </ul>
             ) : (
               <p>Thông tin liên hệ đang được cập nhật.</p>
@@ -115,7 +121,9 @@ const year = new Date().getFullYear();
           }
         </div>
       </div>
-      <div class="wrap footer-base">© {year} {company.fullName}</div>
+      <div class="wrap footer-base">
+        © {year} {company.fullName}{company.taxCode && `. Mã số thuế ${company.taxCode}`}
+      </div>
     </footer>
   </body>
 </html>

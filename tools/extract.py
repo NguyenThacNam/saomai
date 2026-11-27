@@ -13,6 +13,7 @@ def sale_price(r, nxt):
     for k in range(r+1, nxt):
         v = ws.cell(k,2).value
         if v is None: continue
+        if isinstance(v, str) and v.strip().lower().startswith('http'): continue  # bo qua link san pham
         if isinstance(v,(int,float)): return int(round(v))
         d = re.sub(r'[^0-9]', '', str(v))
         if d: return int(d)

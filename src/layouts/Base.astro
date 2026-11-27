@@ -1,0 +1,87 @@
+---
+import '@fontsource/be-vietnam-pro/400.css';
+import '@fontsource/be-vietnam-pro/600.css';
+import '@fontsource/be-vietnam-pro/700.css';
+import '@fontsource/be-vietnam-pro/800.css';
+import '../styles/global.css';
+import { company } from '../config';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+}
+const { title, description, image } = Astro.props;
+const zaloLink = company.zalo ? `https://zalo.me/${company.zalo.replace(/\D/g, '')}` : '';
+const hasContact = company.phone || company.zalo || company.email || company.address;
+---
+
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a href="/" aria-label="Trang chủ BKAP">
+          <img src="/images/brand/bkap-logo.jpeg" alt="Bách Khoa Aptech BKAP" width="333" height="48" />
+        </a>
+        <nav class="site-nav" aria-label="Điều hướng chính">
+          <a href="/#san-pham">Sản phẩm</a>
+          <a href="#lien-he">Liên hệ</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer" id="lien-he">
+      <div class="wrap">
+        <h2>Liên hệ đặt hàng</h2>
+        <p>{company.fullName} ({company.name})</p>
+        {
+          hasContact ? (
+            <ul class="contact-list">
+              {company.phone && (
+                <li>
+                  <span>Điện thoại</span>
+                  <a href={`tel:${company.phone.replace(/\s/g, '')}`}>{company.phone}</a>
+                </li>
+              )}
+              {zaloLink && (
+                <li>
+                  <span>Zalo</span>
+                  <a href={zaloLink}>{company.zalo}</a>
+                </li>
+              )}
+              {company.email && (
+                <li>
+                  <span>Email</span>
+                  <a href={`mailto:${company.email}`}>{company.email}</a>
+                </li>
+              )}
+              {company.address && (
+                <li>
+                  <span>Địa chỉ</span>
+                  {company.address}
+                </li>
+              )}
+            </ul>
+          ) : (
+            <p>Thông tin liên hệ đang được cập nhật.</p>
+          )
+        }
+      </div>
+    </footer>
+  </body>
+</html>

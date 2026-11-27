@@ -1,0 +1,391 @@
+---
+import Base from '../../layouts/Base.astro';
+import { products, formatPrice } from '../../lib/products';
+import { company, priceNote } from '../../config';
+
+export function getStaticPaths() {
+  return products.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+
+const { p } = Astro.props;
+const zaloLink = company.zalo ? `https://zalo.me/${company.zalo.replace(/\D/g, '')}` : '';
+const related = products.filter((x) => x.category.id === p.category.id && x.slug !== p.slug).slice(0, 4);
+const untitled = p.specGroups.filter((g) => !g.title);
+const titled = p.specGroups.filter((g) => g.title);
+---
+
+<Base
+  title={`${p.name} | BKAP`}
+  description={`${p.name}, mã hiệu ${p.model}, xuất xứ ${p.origin}. Xem thông số kỹ thuật và giá tại BKAP.`}
+  image={p.images[0]}
+>
+  <div class="wrap" style={`--c:${p.category.color}`}>
+    <nav class="crumbs" aria-label="Đường dẫn">
+      <a href="/">Tất cả thiết bị</a>
+      <span aria-hidden="true">/</span>
+      <span>{p.category.name}</span>
+    </nav>
+
+    <article class="product">
+      <div class="gallery">
+        {
+          p.images.length ? (
+            <>
+              <div class="stage">
+                <img id="main-img" src={p.images[0]} alt={p.name} width="640" height="640" />
+              </div>
+              {p.images.length > 1 && (
+                <div class="thumbs">
+                  {p.images.map((src, i) => (
+                    <button type="button" data-src={src} aria-label={`Xem ảnh ${i + 1}`} aria-current={i === 0 ? 'true' : 'false'}>
+                      <img src={src} alt="" width="72" height="72" loading="lazy" />
+                    </button>
+                  ))}
+                </div>
+              )}
+              {p.imageIsSimilar && <p class="img-note">Ảnh minh họa cùng dòng sản phẩm, mẫu giao thực tế có thể khác.</p>}
+            </>
+          ) : (
+            <div class="stage no-img">Đang cập nhật hình ảnh</div>
+          )
+        }
+      </div>
+
+      <div class="summary">
+        <p class="cat">{p.category.name}</p>
+        <h1>{p.name}</h1>
+
+        <dl class="facts">
+          <div>
+            <dt>Mã hiệu</dt>
+            <dd>{p.model}</dd>
+          </div>
+          {
+            p.brand && p.brand !== p.model && (
+              <div>
+                <dt>Hãng</dt>
+                <dd>{p.brand}</dd>
+              </div>
+            )
+          }
+          <div>
+            <dt>Xuất xứ</dt>
+            <dd>{p.origin}</dd>
+          </div>
+          <div>
+            <dt>Đơn vị tính</dt>
+            <dd>{p.unit}</dd>
+          </div>
+        </dl>
+
+        <div class="buy">
+          <p class="price">
+            {p.price !== null ? (
+              <>
+                <strong>{formatPrice(p.price)}</strong>
+                <span>mỗi {p.unit.toLowerCase()}</span>
+              </>
+            ) : (
+              <strong class="ask">Liên hệ để biết giá</strong>
+            )}
+          </p>
+          {priceNote && p.price !== null && <p class="price-note">{priceNote}</p>}
+          <div class="actions">
+            {zaloLink && <a class="btn" href={zaloLink}>Nhắn Zalo đặt hàng</a>}
+            {company.phone && <a class="btn btn-ghost" href={`tel:${company.phone.replace(/\s/g, '')}`}>Gọi {company.phone}</a>}
+            {!zaloLink && !company.phone && <a class="btn" href="#lien-he">Liên hệ đặt hàng</a>}
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <section class="specs">
+      <h2>Thông số kỹ thuật</h2>
+      {
+        untitled.map((g) => (
+          <ul class="spec-list">
+            {g.items.map((it) => <li class:list={{ sub: it.sub }}>{it.text}</li>)}
+          </ul>
+        ))
+      }
+      {
+        titled.map((g, i) =>
+          g.items.length ? (
+            <details open={i === 0 && untitled.length === 0}>
+              <summary>{g.title}</summary>
+              <ul class="spec-list">
+                {g.items.map((it) => <li class:list={{ sub: it.sub }}>{it.text}</li>)}
+              </ul>
+            </details>
+          ) : (
+            <p class="spec-line">{g.title}</p>
+          )
+        )
+      }
+    </section>
+
+    {
+      related.length > 0 && (
+        <section class="related">
+          <h2>Cùng nhóm {p.category.name.toLowerCase()}</h2>
+          <ul>
+            {related.map((r) => (
+              <li>
+                <a href={`/san-pham/${r.slug}/`}>
+                  <span class="r-name">{r.name}</span>
+                  <span class="r-price">{formatPrice(r.price)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </div>
+</Base>
+
+<script is:inline>
+  (function () {
+    var main = document.getElementById('main-img');
+    var buttons = document.querySelectorAll('.thumbs button');
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () {
+        main.src = b.getAttribute('data-src');
+        buttons.forEach(function (x) { x.setAttribute('aria-current', x === b ? 'true' : 'false'); });
+      });
+    });
+  })();
+</script>
+
+<style>
+  .crumbs {
+    display: flex;
+    gap: 8px;
+    padding: 20px 0 16px;
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+  }
+  .product {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 40px;
+    align-items: start;
+  }
+  .stage {
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    background: #fff;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border-bottom: 6px solid var(--c);
+  }
+  .stage img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 16px;
+  }
+  .stage.no-img {
+    color: var(--ink-soft);
+    background: repeating-linear-gradient(135deg, #eef2f9 0 14px, #e4eaf5 14px 28px);
+  }
+  .thumbs {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .thumbs button {
+    width: 72px;
+    height: 72px;
+    padding: 4px;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+  }
+  .thumbs button[aria-current='true'] {
+    border-color: var(--c);
+  }
+  .thumbs img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .img-note {
+    margin: 10px 0 0;
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+  }
+  .cat {
+    margin: 4px 0 6px;
+    font-weight: 700;
+    color: var(--c);
+  }
+  h1 {
+    margin: 0 0 22px;
+    font-size: clamp(1.7rem, 3.6vw, 2.5rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+  .facts {
+    margin: 0;
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--line);
+  }
+  .facts div {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .facts dt {
+    color: var(--ink-soft);
+  }
+  .facts dd {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .buy {
+    margin-top: 24px;
+    padding: 22px;
+    background: #fff;
+    border-radius: var(--radius);
+  }
+  .price {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .price strong {
+    font-size: clamp(1.8rem, 4vw, 2.4rem);
+    font-weight: 800;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .price strong.ask {
+    font-size: 1.4rem;
+    color: var(--blue);
+  }
+  .price span,
+  .price-note {
+    color: var(--ink-soft);
+  }
+  .price-note {
+    margin: 6px 0 0;
+    font-size: 0.9rem;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .specs {
+    margin-top: 56px;
+    max-width: 820px;
+  }
+  h2 {
+    margin: 0 0 16px;
+    font-size: 1.5rem;
+    font-weight: 800;
+  }
+  .spec-list {
+    margin: 0 0 14px;
+    padding-left: 20px;
+    display: grid;
+    gap: 6px;
+  }
+  .spec-list li.sub {
+    margin-left: 18px;
+    list-style-type: circle;
+    color: #2b3d60;
+  }
+  .spec-line {
+    margin: 0;
+    padding: 14px 18px;
+    background: #fff;
+    border-radius: 8px;
+  }
+  details {
+    background: #fff;
+    border-radius: 8px;
+  }
+  details + details,
+  details + .spec-line,
+  .spec-line + details,
+  .spec-line + .spec-line {
+    margin-top: 6px;
+  }
+  summary {
+    padding: 14px 18px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  details[open] summary {
+    border-bottom: 1px solid var(--line);
+  }
+  details .spec-list {
+    padding: 14px 18px 16px 38px;
+    margin: 0;
+  }
+
+  .related {
+    margin-top: 56px;
+  }
+  .related ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+    max-width: 820px;
+  }
+  .related a {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 18px;
+    background: #fff;
+    border-radius: 8px;
+    border-left: 6px solid var(--c);
+    color: inherit;
+    text-decoration: none;
+  }
+  .related a:hover .r-name {
+    text-decoration: underline;
+  }
+  .r-name {
+    font-weight: 600;
+  }
+  .r-price {
+    white-space: nowrap;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 820px) {
+    .product {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    .facts div {
+      grid-template-columns: 110px 1fr;
+    }
+    .specs,
+    .related {
+      margin-top: 40px;
+    }
+    .related a {
+      flex-direction: column;
+      gap: 2px;
+    }
+  }
+</style>

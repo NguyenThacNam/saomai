@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.astro/
+.vercel/
+# File báo giá gốc không đưa lên repo
+*.xlsx
+__pycache__/

@@ -1,0 +1,194 @@
+{
+ "tu-sac-di-dong": {
+  "match": "exact",
+  "source_page": "https://inno.com.vn/tu-sac-di-dong-innosmart-16-khay-tsscc-16sl/",
+  "images": [
+   {
+    "file": "images/products/tu-sac-di-dong/1.jpg",
+    "url": "https://inno.com.vn/wp-content/uploads/2025/10/Tu-sac-di-dong-INNOSMART.webp",
+    "w": 1000,
+    "h": 1000
+   },
+   {
+    "file": "images/products/tu-sac-di-dong/2.jpg",
+    "url": "https://inno.com.vn/wp-content/uploads/2025/10/Tu-sac-di-dong-INNOSMART-1.webp",
+    "w": 1000,
+    "h": 1000
+   }
+  ]
+ },
+ "camera-truyen-hinh-qa-uh4010x": {
+  "match": "exact",
+  "source_page": "https://qatmc.com/camera-tri-tue-nhan-tao-ai-tracking-qa-uh4010x.html",
+  "images": [
+   {
+    "file": "images/products/camera-truyen-hinh-qa-uh4010x/1.jpg",
+    "url": "https://qatmc.com/wp-content/uploads/2025/02/1774949002-1.jpg",
+    "w": 1000,
+    "h": 1000
+   },
+   {
+    "file": "images/products/camera-truyen-hinh-qa-uh4010x/2.jpg",
+    "url": "https://qatmc.com/wp-content/uploads/2025/02/1774949096.jpg",
+    "w": 1000,
+    "h": 1000
+   }
+  ]
+ },
+ "man-hinh-tuong-tac-86inch": {
+  "match": "exact",
+  "source_page": "https://qatmc.com/man-hinh-tuong-tac-86%e2%80%b3-qa-smarttouch.html",
+  "images": [
+   {
+    "file": "images/products/man-hinh-tuong-tac-86inch/1.jpg",
+    "url": "https://qatmc.com/wp-content/uploads/2025/04/z3846013616701_d427fd18c9d77726322fb7d50ed9fd81.jpg",
+    "w": 881,
+    "h": 875
+   }
+  ]
+ },
+ "camera-vat-the-da-nang-qa13500-4k": {
+  "match": "exact",
+  "source_page": "https://qatmc.com/may-camera-vat-the-qa13500-4k.html",
+  "images": [
+   {
+    "file": "images/products/camera-vat-the-da-nang-qa13500-4k/1.jpg",
+    "url": "https://qatmc.com/wp-content/uploads/2025/02/12.png",
+    "w": 359,
+    "h": 257
+   },
+   {
+    "file": "images/products/camera-vat-the-da-nang-qa13500-4k/2.jpg",
+    "url": "https://qatmc.com/wp-content/uploads/2025/02/13.png",
+    "w": 355,
+    "h": 259
+   },
+   {
+    "file": "images/products/camera-vat-the-da-nang-qa13500-4k/3.jpg",
+    "url": "https://qatmc.com/wp-content/uploads/2025/02/114.jpg",
+    "w": 1400,
+    "h": 844
+   },
+   {
+    "file": "images/products/camera-vat-the-da-nang-qa13500-4k/4.jpg",
+    "url": "https://qatmc.com/wp-content/uploads/2025/02/12345_1.png",
+    "w": 1205,
+    "h": 764
+   }
+  ]
+ },
+ "kinh-hien-vi-quang-hoc-va-bo-lam-tieu-ban": {
+  "match": "similar",
+  "source_page": "https://www.cnoec.com/quality-12388889-a11-1303-led-lamp-15w-biological-microscope-quadruple-revolving-nosepiece",
+  "images": [
+   {
+    "file": "images/products/kinh-hien-vi-quang-hoc-va-bo-lam-tieu-ban/1.jpg",
+    "url": "https://www.cnoec.com/photo/pl25581629-a11_1303_led_lamp_15w_biological_microscope_quadruple_revolving_nosepiece.jpg",
+    "w": 800,
+    "h": 800
+   }
+  ]
+ },
+ "bo-cam-bien-do-luong-so-da-thong-so": {
+  "match": "exact",
+  "source_page": "https://einsteinworld.com/product/einsteintablet3/",
+  "images": [
+   {
+    "file": "images/products/bo-cam-bien-do-luong-so-da-thong-so/1.jpg",
+    "url": "https://einsteinworld.com/ew/wp-content/uploads/Screenshot-2024-11-18-at-12.44.41.png",
+    "w": 688,
+    "h": 444
+   }
+  ]
+ },
+ "may-in-3d-giao-duc-kem-nhua-in": {
+  "match": "exact",
+  "source_page": "https://top3dshop.com/product/flashforge-adventurer-5m-3d-printer",
+  "images": [
+   {
+    "file": "images/products/may-in-3d-giao-duc-kem-nhua-in/1.jpg",
+    "url": "https://top3dshop.com/image/cache/catalog/products/image/flashforge-adventurer-5m-gallery-3-800x600.webp",
+    "w": 800,
+    "h": 600
+   },
+   {
+    "file": "images/products/may-in-3d-giao-duc-kem-nhua-in/2.jpg",
+    "url": "https://top3dshop.com/image/cache/catalog/products/image/flashforge-adventurer-5m-gallery-2-800x600.webp",
+    "w": 800,
+    "h": 600
+   }
+  ]
+ },
+ "may-cat-laser-de-ban-an-toan-lop-hoc": {
+  "match": "exact",
+  "source_page": "https://www.matterhackers.com/store/l/two-trees-ttc450-pro-cnc-machine",
+  "images": [
+   {
+    "file": "images/products/may-cat-laser-de-ban-an-toan-lop-hoc/1.jpg",
+    "url": "https://ib-eec.com/uploads/images/TTC450%20PRO%20M%C3%A1y%20c%E1%BA%AFt%2C%20kh%E1%BA%AFc%20laser%20(%C4%91%E1%BB%83%20b%C3%A0n%2C%20an%20to%C3%A0n%20l%E1%BB%9Bp%20h%E1%BB%8Dc).jpg",
+    "w": 894,
+    "h": 578
+   },
+   {
+    "file": "images/products/may-cat-laser-de-ban-an-toan-lop-hoc/2.jpg",
+    "url": "https://img.matterhackers.com/g/Z3M6Ly9taC1wcm9kdWN0LWltYWdlcy9wcm9kL2EwYzViNTdlLWRiMGYtNGJmZC05NzU1LTY4NDQ4OWJlZjAzNw=e365-w1200-h630-c0xffffff-rj-pd",
+    "w": 1200,
+    "h": 630
+   }
+  ]
+ },
+ "bo-mo-hinh-co-hoc-va-truyen-dong-ky-thuat": {
+  "match": "exact",
+  "source_page": "https://ib-eec.com/product/stem-cong-nghe/bo-mo-hinh-co-cau-chuyen-dong-co-hoc-va-truyen-dong-3173",
+  "images": [
+   {
+    "file": "images/products/bo-mo-hinh-co-hoc-va-truyen-dong-ky-thuat/1.jpg",
+    "url": "https://ib-eec.com/uploads/images/B%E1%BB%99%20m%C3%B4%20h%C3%ACnh%20c%C6%A1%20h%E1%BB%8Dc%20v%C3%A0%20truy%E1%BB%81n%20%C4%91%E1%BB%99ng%20k%E1%BB%B9%20thu%E1%BA%ADt%20(l%E1%BA%AFp%20r%C3%A1p%2C%20tr%E1%BB%B1c%20quan%20h%C3%B3a%20nguy%C3%AAn%20l%C3%BD).jpg",
+    "w": 468,
+    "h": 364
+   }
+  ]
+ },
+ "bo-thi-nghiem-nang-luong-tai-tao": {
+  "match": "similar",
+  "source_page": "https://www.kelsun-cn.com/product-hydroelectric-power-demonstration-hydropower-water-turbine-generation-model",
+  "images": [
+   {
+    "file": "images/products/bo-thi-nghiem-nang-luong-tai-tao/1.jpg",
+    "url": "https://sc04.alicdn.com/kf/H4efd630cac8448e7afac22d6e266a5aag.jpg",
+    "w": 750,
+    "h": 750
+   },
+   {
+    "file": "images/products/bo-thi-nghiem-nang-luong-tai-tao/2.jpg",
+    "url": "https://sc04.alicdn.com/kf/H828990e0f17e40aa8ff7a60d450fba88c.jpg",
+    "w": 650,
+    "h": 650
+   }
+  ]
+ },
+ "bo-co-cau-va-truyen-dong-co-khi-che-tao": {
+  "match": "similar",
+  "source_page": "https://www.keyestudio.com/products/free-shipping-keyestudio-4wd-smart-robot-car-chassis-kits-for-arduino-robot-car",
+  "images": [
+   {
+    "file": "images/products/bo-co-cau-va-truyen-dong-co-khi-che-tao/1.jpg",
+    "url": "https://www.keyestudio.com/u_file/1811/products/16/31703a674d.jpg",
+    "w": 1000,
+    "h": 1000
+   }
+  ]
+ },
+ "bo-hoc-lieu-lap-trinh-va-tu-duy-thuat-toan": {
+  "match": "exact",
+  "source_page": "https://www.keyestudio.com/products/keyestudio-kidsbits-maker-educational-esp32-coding-box-v20-starter-kit-support-kidsblock-desktop-micropython-programming",
+  "images": [
+   {
+    "file": "images/products/bo-hoc-lieu-lap-trinh-va-tu-duy-thuat-toan/1.jpg",
+    "url": "https://www.keyestudio.com/u_file/2503/products/08/bd2c1e9813.jpg",
+    "w": 1400,
+    "h": 1400
+   }
+  ]
+ }
+}

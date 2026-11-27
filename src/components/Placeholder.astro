@@ -1,0 +1,16 @@
+---
+interface Props {
+  model: string;
+}
+const { model } = Astro.props;
+---
+
+<div class="placeholder">
+  <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+    <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+    <circle cx="9" cy="10.5" r="1.8"></circle>
+    <path d="m21 16-5-5-9 8"></path>
+  </svg>
+  <b>{model}</b>
+  <small>Ảnh đang cập nhật</small>
+</div>

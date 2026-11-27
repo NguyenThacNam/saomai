@@ -1,5 +1,6 @@
 ---
 import '@fontsource/be-vietnam-pro/400.css';
+import '@fontsource/be-vietnam-pro/500.css';
 import '@fontsource/be-vietnam-pro/600.css';
 import '@fontsource/be-vietnam-pro/700.css';
 import '@fontsource/be-vietnam-pro/800.css';
@@ -10,10 +11,13 @@ interface Props {
   title: string;
   description: string;
   image?: string;
+  /** Ẩn ô tìm kiếm trên header (trang chủ đã có ô tìm kiếm lớn) */
+  hideSearch?: boolean;
 }
-const { title, description, image } = Astro.props;
+const { title, description, image, hideSearch = false } = Astro.props;
 const zaloLink = company.zalo ? `https://zalo.me/${company.zalo.replace(/\D/g, '')}` : '';
 const hasContact = company.phone || company.zalo || company.email || company.address;
+const year = new Date().getFullYear();
 ---
 
 <!doctype html>
@@ -31,12 +35,34 @@ const hasContact = company.phone || company.zalo || company.email || company.add
   <body>
     <header class="site-header">
       <div class="wrap">
-        <a href="/" aria-label="Trang chủ BKAP">
-          <img src="/images/brand/bkap-logo.jpeg" alt="Bách Khoa Aptech BKAP" width="333" height="48" />
+        <a class="logo" href="/" aria-label="Trang chủ BKAP">
+          <img src="/images/brand/bkap-logo.jpeg" alt="Bách Khoa Aptech BKAP" width="237" height="38" />
         </a>
+        {
+          !hideSearch && (
+            <form class="header-search" action="/" method="get" role="search">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2" />
+                <path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              </svg>
+              <label class="visually-hidden" for="hq">Tìm thiết bị</label>
+              <input id="hq" name="q" type="search" placeholder="Tìm thiết bị, mã hiệu, hãng" />
+            </form>
+          )
+        }
         <nav class="site-nav" aria-label="Điều hướng chính">
-          <a href="/#san-pham">Sản phẩm</a>
-          <a href="#lien-he">Liên hệ</a>
+          <a class="nav-text" href="/#san-pham">Sản phẩm</a>
+          {
+            company.phone ? (
+              <a class="btn" href={`tel:${company.phone.replace(/\s/g, '')}`}>
+                {company.phone}
+              </a>
+            ) : (
+              <a class="btn" href="#lien-he">
+                Liên hệ
+              </a>
+            )
+          }
         </nav>
       </div>
     </header>
@@ -46,42 +72,50 @@ const hasContact = company.phone || company.zalo || company.email || company.add
     </main>
 
     <footer class="site-footer" id="lien-he">
-      <div class="wrap">
-        <h2>Liên hệ đặt hàng</h2>
-        <p>{company.fullName} ({company.name})</p>
-        {
-          hasContact ? (
-            <ul class="contact-list">
-              {company.phone && (
-                <li>
-                  <span>Điện thoại</span>
-                  <a href={`tel:${company.phone.replace(/\s/g, '')}`}>{company.phone}</a>
-                </li>
-              )}
-              {zaloLink && (
-                <li>
-                  <span>Zalo</span>
-                  <a href={zaloLink}>{company.zalo}</a>
-                </li>
-              )}
-              {company.email && (
-                <li>
-                  <span>Email</span>
-                  <a href={`mailto:${company.email}`}>{company.email}</a>
-                </li>
-              )}
-              {company.address && (
-                <li>
-                  <span>Địa chỉ</span>
-                  {company.address}
-                </li>
-              )}
-            </ul>
-          ) : (
-            <p>Thông tin liên hệ đang được cập nhật.</p>
-          )
-        }
+      <div class="wrap footer-grid">
+        <div>
+          <h2>Cần tư vấn hoặc báo giá theo số lượng?</h2>
+          <p>
+            {company.fullName} ({company.name}) cung cấp, lắp đặt và hướng dẫn sử dụng thiết bị phòng học STEM cho
+            các trường.
+          </p>
+        </div>
+        <div>
+          {
+            hasContact ? (
+              <ul class="contact-list">
+                {company.phone && (
+                  <li>
+                    <span>Điện thoại</span>
+                    <a href={`tel:${company.phone.replace(/\s/g, '')}`}>{company.phone}</a>
+                  </li>
+                )}
+                {zaloLink && (
+                  <li>
+                    <span>Zalo</span>
+                    <a href={zaloLink}>{company.zalo}</a>
+                  </li>
+                )}
+                {company.email && (
+                  <li>
+                    <span>Email</span>
+                    <a href={`mailto:${company.email}`}>{company.email}</a>
+                  </li>
+                )}
+                {company.address && (
+                  <li>
+                    <span>Địa chỉ</span>
+                    <span style="color:inherit">{company.address}</span>
+                  </li>
+                )}
+              </ul>
+            ) : (
+              <p>Thông tin liên hệ đang được cập nhật.</p>
+            )
+          }
+        </div>
       </div>
+      <div class="wrap footer-base">© {year} {company.fullName}</div>
     </footer>
   </body>
 </html>

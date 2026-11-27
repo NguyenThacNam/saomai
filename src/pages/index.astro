@@ -1,70 +1,126 @@
 ---
 import Base from '../layouts/Base.astro';
+import Placeholder from '../components/Placeholder.astro';
 import { products, categories, formatPrice } from '../lib/products';
 import { priceNote } from '../config';
 
-const counts = Object.fromEntries(categories.map((c) => [c.id, products.filter((p) => p.category.id === c.id).length]));
+const bySlug = (s: string) => products.find((p) => p.slug === s)!;
+// Ảnh ghép ở phần đầu trang: 4 thiết bị tiêu biểu có ảnh đẹp
+const heroPicks = ['man-hinh-tuong-tac-86inch', 'may-in-3d-giao-duc-kem-nhua-in', 'kinh-hien-vi-quang-hoc-va-bo-lam-tieu-ban', 'tu-sac-di-dong']
+  .map(bySlug)
+  .filter((p) => p && p.images[0]);
+
+const catInfo = categories.map((c) => {
+  const items = products.filter((p) => p.category.id === c.id);
+  const cover = items.find((p) => p.images[0]);
+  return { ...c, count: items.length, cover: cover?.images[0] };
+});
+
+const quickSearches = ['máy in 3D', 'kính hiển vi', 'camera', 'cảm biến', 'robot'];
 ---
 
 <Base
   title="Thiết bị phòng học STEM | BKAP"
   description={`Tra cứu ${products.length} thiết bị phòng học STEM do BKAP cung cấp: thông số kỹ thuật, mã hiệu, xuất xứ và giá.`}
+  hideSearch
 >
-  <section class="finder">
-    <div class="wrap">
-      <h1>Thiết bị phòng học STEM</h1>
-      <p class="lede">Tra thông số, mã hiệu, xuất xứ và giá của {products.length} thiết bị BKAP đang cung cấp.</p>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1>Thiết bị phòng học STEM cho nhà trường</h1>
+        <p class="lede">
+          Màn hình tương tác, máy in 3D, kính hiển vi, bộ thí nghiệm và dụng cụ chế tạo. Xem thông số, xuất xứ và
+          giá của từng thiết bị.
+        </p>
 
-      <form class="search" role="search" onsubmit="return false">
-        <label class="visually-hidden" for="q">Tìm thiết bị</label>
-        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
-          <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"></circle>
-          <path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path>
-        </svg>
-        <input id="q" type="search" autocomplete="off" placeholder="Gõ tên, mã hiệu hoặc hãng, ví dụ: may in 3d" />
-      </form>
+        <form class="search" role="search" onsubmit="document.getElementById('san-pham').scrollIntoView();return false">
+          <label class="visually-hidden" for="q">Tìm thiết bị</label>
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"></circle>
+            <path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path>
+          </svg>
+          <input id="q" type="search" autocomplete="off" placeholder="Tìm theo tên, mã hiệu hoặc hãng" />
+          <button class="btn btn-amber" type="submit">Tìm</button>
+        </form>
 
-      <div class="filters" role="group" aria-label="Lọc theo nhóm">
-        <button type="button" class="chip is-on" data-cat="" aria-pressed="true">Tất cả <b>{products.length}</b></button>
+        <p class="quick">
+          <span>Hay tìm:</span>
+          {quickSearches.map((q) => <button type="button" data-q={q}>{q}</button>)}
+        </p>
+      </div>
+
+      <div class="collage" aria-hidden="true">
         {
-          categories.map((c) => (
-            <button type="button" class="chip" data-cat={c.id} aria-pressed="false" style={`--c:${c.color}`}>
-              <i aria-hidden="true" />
-              {c.name} <b>{counts[c.id]}</b>
-            </button>
+          heroPicks.map((p, i) => (
+            <a href={`/san-pham/${p.slug}/`} class={`tile t${i}`} tabindex="-1">
+              <img src={p.images[0]} alt="" width="300" height="300" />
+              <span>{p.name}</span>
+            </a>
           ))
         }
       </div>
     </div>
   </section>
 
-  <section class="wrap" id="san-pham" aria-label="Danh sách thiết bị">
-    <p class="result-count" id="count" aria-live="polite">{products.length} thiết bị</p>
+  <section class="wrap cats" aria-label="Nhóm thiết bị">
+    {
+      catInfo.map((c) => (
+        <button type="button" class="cat-tile" data-cat={c.id} style={`--c:${c.color}`}>
+          <span class="cat-text">
+            <b>{c.name}</b>
+            <small>{c.count} thiết bị</small>
+          </span>
+          {c.cover && <img src={c.cover} alt="" width="96" height="96" loading="lazy" />}
+        </button>
+      ))
+    }
+  </section>
 
-    <ul class="catalog" id="catalog">
+  <section class="wrap catalog-wrap" id="san-pham" aria-labelledby="catalog-title">
+    <div class="catalog-head">
+      <h2 id="catalog-title">Danh mục thiết bị</h2>
+      <p id="count" aria-live="polite">{products.length} thiết bị</p>
+    </div>
+
+    <div class="filters" role="group" aria-label="Lọc theo nhóm">
+      <button type="button" class="chip is-on" data-cat="" aria-pressed="true">Tất cả</button>
+      {
+        categories.map((c) => (
+          <button type="button" class="chip" data-cat={c.id} aria-pressed="false" style={`--c:${c.color}`}>
+            {c.name}
+          </button>
+        ))
+      }
+    </div>
+
+    <ul class="grid" id="catalog">
       {
         products.map((p) => (
-          <li class="row" data-cat={p.category.id} data-search={p.searchText} style={`--c:${p.category.color}`}>
+          <li class="card" data-cat={p.category.id} data-search={p.searchText} style={`--c:${p.category.color}`}>
             <a href={`/san-pham/${p.slug}/`}>
-              <span class="thumb">
+              <div class="card-img">
                 {p.images[0] ? (
-                  <img src={p.images[0]} alt="" loading="lazy" width="112" height="112" />
+                  <img src={p.images[0]} alt={p.name} loading="lazy" width="400" height="400" />
                 ) : (
-                  <span class="no-img">Đang cập nhật ảnh</span>
+                  <Placeholder model={p.model} />
                 )}
-              </span>
-              <span class="info">
-                <span class="cat">{p.category.name}</span>
-                <span class="name">{p.name}</span>
-                <span class="meta">
-                  Mã hiệu {p.model}
-                  {p.brand && p.brand !== p.model && <>, hãng {p.brand}</>}, xuất xứ {p.origin}
-                </span>
-              </span>
-              <span class="price">
-                <strong class:list={{ ask: p.price === null }}>{formatPrice(p.price)}</strong>
-                {p.price !== null && <small>mỗi {p.unit.toLowerCase()}</small>}
-              </span>
+              </div>
+              <div class="card-body">
+                <span class="tag">{p.category.name}</span>
+                <h3>{p.name}</h3>
+                <p class="model">
+                  {p.model}
+                  {p.brand && p.brand !== p.model ? `, ${p.brand}` : ''}
+                </p>
+                <p class="origin">Xuất xứ {p.origin}</p>
+                <div class="card-foot">
+                  {p.price !== null ? (
+                    <strong class="price">{formatPrice(p.price)}</strong>
+                  ) : (
+                    <strong class="price ask">Liên hệ báo giá</strong>
+                  )}
+                </div>
+              </div>
             </a>
           </li>
         ))
@@ -72,8 +128,8 @@ const counts = Object.fromEntries(categories.map((c) => [c.id, products.filter((
     </ul>
 
     <div class="empty" id="empty" hidden>
-      <p><strong>Không có thiết bị nào khớp.</strong></p>
-      <p>Thử từ ngắn hơn, hoặc gõ mã hiệu in trên thiết bị.</p>
+      <p><strong>Không tìm thấy thiết bị phù hợp.</strong></p>
+      <p>Thử gõ ngắn hơn, hoặc gõ mã hiệu in trên thiết bị.</p>
       <button type="button" class="btn btn-ghost" id="reset">Xem tất cả thiết bị</button>
     </div>
 
@@ -84,28 +140,26 @@ const counts = Object.fromEntries(categories.map((c) => [c.id, products.filter((
 <script is:inline>
   (function () {
     var input = document.getElementById('q');
-    var rows = Array.prototype.slice.call(document.querySelectorAll('#catalog .row'));
+    var cards = Array.prototype.slice.call(document.querySelectorAll('#catalog .card'));
     var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
     var count = document.getElementById('count');
     var empty = document.getElementById('empty');
+    var catalog = document.getElementById('san-pham');
     var cat = '';
 
     function fold(s) {
-      return s
-        .normalize('NFD')
-        .replace(/[̀-ͯ]/g, '')
-        .replace(/đ/g, 'd')
-        .replace(/Đ/g, 'D')
-        .toLowerCase();
+      return s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
     }
 
     function apply() {
       var words = fold(input.value).split(/\s+/).filter(Boolean);
       var shown = 0;
-      rows.forEach(function (row) {
-        var text = row.getAttribute('data-search');
-        var ok = (!cat || row.getAttribute('data-cat') === cat) && words.every(function (w) { return text.indexOf(w) !== -1; });
-        row.hidden = !ok;
+      cards.forEach(function (card) {
+        var text = card.getAttribute('data-search');
+        var ok =
+          (!cat || card.getAttribute('data-cat') === cat) &&
+          words.every(function (w) { return text.indexOf(w) !== -1; });
+        card.hidden = !ok;
         if (ok) shown++;
       });
       count.textContent = shown + ' thiết bị';
@@ -129,6 +183,19 @@ const counts = Object.fromEntries(categories.map((c) => [c.id, products.filter((
     chips.forEach(function (chip) {
       chip.addEventListener('click', function () { setCat(chip.getAttribute('data-cat')); });
     });
+    document.querySelectorAll('.cat-tile').forEach(function (tile) {
+      tile.addEventListener('click', function () {
+        setCat(tile.getAttribute('data-cat'));
+        catalog.scrollIntoView();
+      });
+    });
+    document.querySelectorAll('.quick button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        input.value = b.getAttribute('data-q');
+        setCat('');
+        catalog.scrollIntoView();
+      });
+    });
     input.addEventListener('input', apply);
     document.getElementById('reset').addEventListener('click', function () {
       input.value = '';
@@ -137,42 +204,57 @@ const counts = Object.fromEntries(categories.map((c) => [c.id, products.filter((
     });
 
     var q = new URL(location.href).searchParams.get('q');
-    if (q) { input.value = q; apply(); }
+    if (q) {
+      input.value = q;
+      apply();
+      catalog.scrollIntoView();
+    }
   })();
 </script>
 
 <style>
-  .finder {
-    background: var(--blue);
+  /* ---------- Hero ---------- */
+  .hero {
+    background:
+      radial-gradient(circle at 85% 20%, rgba(11, 87, 194, 0.55), transparent 55%),
+      var(--navy);
     color: #fff;
-    padding: 44px 0 30px;
+    overflow: hidden;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 56px;
+    align-items: center;
+    padding-top: 64px;
+    padding-bottom: 72px;
   }
   h1 {
     margin: 0;
-    font-size: clamp(2rem, 5.2vw, 3.4rem);
+    font-size: clamp(2.2rem, 4.6vw, 3.6rem);
     font-weight: 800;
     line-height: 1.08;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
   }
   .lede {
-    margin: 10px 0 26px;
-    max-width: 56ch;
-    color: #d6e4ff;
-    font-size: 1.05rem;
+    margin: 18px 0 30px;
+    max-width: 50ch;
+    font-size: 1.1rem;
+    color: #c4d4f2;
   }
   .search {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
+    padding: 6px 6px 6px 20px;
     background: #fff;
     color: var(--ink-soft);
-    border-radius: 14px;
-    padding: 0 20px;
-    box-shadow: 0 10px 0 var(--blue-deep);
+    border-radius: 999px;
   }
   .search:focus-within {
     outline: 3px solid var(--amber);
-    outline-offset: 2px;
+    outline-offset: 3px;
   }
   .search svg {
     flex: none;
@@ -180,203 +262,360 @@ const counts = Object.fromEntries(categories.map((c) => [c.id, products.filter((
   .search input {
     flex: 1;
     min-width: 0;
-    height: 72px;
+    height: 52px;
     border: 0;
     outline: 0;
     background: transparent;
     font: inherit;
-    font-size: clamp(1.05rem, 2.6vw, 1.4rem);
-    font-weight: 600;
+    font-size: 1.08rem;
     color: var(--ink);
   }
-  .search input::placeholder {
-    color: #8492ad;
-    font-weight: 400;
+  .search .btn {
+    min-height: 52px;
+    padding: 0 28px;
   }
-  .filters {
+  .quick {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 34px;
-  }
-  .chip {
-    display: inline-flex;
     align-items: center;
     gap: 8px;
-    min-height: 40px;
-    padding: 0 14px;
+    margin: 18px 0 0;
+    font-size: 0.92rem;
+    color: #9fb4dc;
+  }
+  .quick button {
+    padding: 6px 14px;
     border-radius: 999px;
-    border: 0;
-    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: transparent;
     color: #fff;
+    font: inherit;
+    cursor: pointer;
+  }
+  .quick button:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .collage {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .tile {
+    position: relative;
+    display: block;
+    aspect-ratio: 1;
+    background: #fff;
+    border-radius: 20px;
+    overflow: hidden;
+    text-decoration: none;
+    box-shadow: 0 24px 40px -20px rgba(0, 0, 0, 0.55);
+  }
+  .tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 18px 18px 40px;
+  }
+  .tile span {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .t1,
+  .t3 {
+    transform: translateY(32px);
+  }
+
+  /* ---------- Nhóm thiết bị ---------- */
+  .cats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: -28px;
+    position: relative;
+  }
+  .cat-tile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 112px;
+    padding: 18px 14px 18px 20px;
+    border: 0;
+    border-radius: var(--radius);
+    background: #fff;
+    border-top: 5px solid var(--c);
+    box-shadow: 0 10px 24px -16px rgba(7, 31, 77, 0.45);
+    font: inherit;
+    text-align: left;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .cat-tile:hover {
+    box-shadow: 0 0 0 2px var(--c);
+  }
+  .cat-text {
+    display: grid;
+    gap: 4px;
+  }
+  .cat-text b {
+    font-size: 1.02rem;
+    line-height: 1.25;
+  }
+  .cat-text small {
+    font-size: 0.88rem;
+    color: var(--c);
+    font-weight: 600;
+  }
+  .cat-tile img {
+    width: 76px;
+    height: 76px;
+    object-fit: contain;
+    flex: none;
+  }
+
+  /* ---------- Danh mục ---------- */
+  .catalog-wrap {
+    margin-top: 64px;
+  }
+  .catalog-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .catalog-head h2 {
+    margin: 0;
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
+    font-weight: 800;
+    letter-spacing: -0.015em;
+  }
+  .catalog-head p {
+    margin: 0;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+  .filters {
+    position: sticky;
+    top: 76px;
+    z-index: 5;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    margin: 16px -24px 20px;
+    padding: 12px 24px;
+    background: var(--paper);
+    scrollbar-width: none;
+  }
+  .chip {
+    flex: none;
+    min-height: 40px;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
     font: inherit;
     font-size: 0.95rem;
     font-weight: 600;
     cursor: pointer;
   }
-  .chip i {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--c);
-    box-shadow: 0 0 0 2px #fff;
-  }
-  .chip b {
-    font-weight: 400;
-    opacity: 0.75;
-  }
   .chip:hover {
-    background: rgba(255, 255, 255, 0.24);
+    border-color: var(--c, var(--blue));
   }
   .chip.is-on {
-    background: #fff;
-    color: var(--ink);
+    background: var(--c, var(--ink));
+    border-color: var(--c, var(--ink));
+    color: #fff;
   }
 
-  .result-count {
-    margin: 28px 0 12px;
-    font-weight: 600;
-    color: var(--ink-soft);
-  }
-  .catalog {
+  .grid {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 10px;
-  }
-  .row a {
-    display: grid;
-    grid-template-columns: 112px minmax(0, 1fr) auto;
-    align-items: center;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 20px;
-    padding: 12px 22px 12px 12px;
-    background: var(--surface);
+  }
+  .card a {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
     border-radius: var(--radius);
-    border-left: 6px solid var(--c);
+    overflow: hidden;
     color: inherit;
     text-decoration: none;
+    box-shadow: 0 1px 0 var(--line);
   }
-  .row a:hover {
-    box-shadow: 0 0 0 2px var(--c);
+  .card a:hover {
+    box-shadow: 0 0 0 2px var(--c), 0 16px 30px -18px rgba(7, 31, 77, 0.5);
   }
-  .row a:hover .name {
-    text-decoration: underline;
+  .card a:hover h3 {
+    color: var(--blue);
   }
-  .thumb {
-    width: 112px;
-    height: 112px;
-    display: grid;
-    place-items: center;
+  .card-img {
+    aspect-ratio: 1;
     background: #fff;
-    border-radius: 6px;
-    overflow: hidden;
+    border-bottom: 1px solid #edf1f7;
   }
-  .thumb img {
+  .card-img img {
     width: 100%;
     height: 100%;
     object-fit: contain;
+    padding: 18px;
   }
-  .no-img {
-    width: 100%;
-    height: 100%;
-    display: grid;
-    place-items: center;
-    padding: 8px;
-    text-align: center;
-    font-size: 0.78rem;
-    color: var(--ink-soft);
-    background: repeating-linear-gradient(135deg, #eef2f9 0 10px, #e4eaf5 10px 20px);
+  .card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 16px 18px 18px;
   }
-  .info {
-    display: grid;
-    gap: 2px;
-    min-width: 0;
-  }
-  .cat {
-    font-size: 0.82rem;
-    font-weight: 700;
+  .tag {
+    align-self: flex-start;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--c) 12%, #fff);
     color: var(--c);
-  }
-  .name {
-    font-size: 1.2rem;
+    font-size: 0.78rem;
     font-weight: 700;
-    line-height: 1.3;
   }
-  .meta {
-    font-size: 0.9rem;
+  .card h3 {
+    margin: 10px 0 6px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .model,
+  .origin {
+    margin: 0;
+    font-size: 0.87rem;
     color: var(--ink-soft);
     overflow-wrap: anywhere;
   }
-  .price {
-    text-align: right;
-    white-space: nowrap;
+  .card-foot {
+    margin-top: auto;
+    padding-top: 14px;
   }
-  .price strong {
-    display: block;
+  .price {
     font-size: 1.3rem;
     font-weight: 800;
+    color: var(--price);
     font-variant-numeric: tabular-nums;
   }
-  .price strong.ask {
-    font-size: 1.05rem;
-    font-weight: 700;
+  .price.ask {
+    font-size: 1.02rem;
     color: var(--blue);
   }
-  .price small {
-    color: var(--ink-soft);
-    font-size: 0.85rem;
-  }
+
   .empty {
-    padding: 40px 20px;
+    padding: 48px 20px;
     text-align: center;
-    background: var(--surface);
+    background: #fff;
     border-radius: var(--radius);
   }
   .empty p {
     margin: 0 0 8px;
   }
   .empty .btn {
-    margin-top: 12px;
+    margin-top: 10px;
   }
   .price-note {
-    margin-top: 16px;
+    margin-top: 18px;
     color: var(--ink-soft);
     font-size: 0.9rem;
   }
-  [hidden] {
-    display: none !important;
-  }
 
-  @media (max-width: 700px) {
-    .finder {
-      padding: 30px 0 24px;
+  @media (max-width: 1060px) {
+    .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .cats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 860px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+      gap: 36px;
+      padding-top: 40px;
+      padding-bottom: 64px;
+    }
+    .collage {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .tile {
+      border-radius: 14px;
+    }
+    .tile img {
+      padding: 10px;
+    }
+    .tile span {
+      display: none;
+    }
+    .t1,
+    .t3 {
+      transform: none;
+    }
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+  }
+  @media (max-width: 560px) {
+    .search {
+      padding-left: 14px;
     }
     .search input {
-      height: 60px;
+      height: 46px;
+      font-size: 1rem;
     }
-    .row a {
-      grid-template-columns: 76px minmax(0, 1fr);
-      gap: 12px;
-      padding: 10px 12px 12px 10px;
+    .search .btn {
+      min-height: 46px;
+      padding: 0 18px;
     }
-    .thumb {
-      width: 76px;
-      height: 76px;
-      align-self: start;
+    .cats {
+      gap: 10px;
     }
-    .name {
-      font-size: 1.05rem;
+    .cat-tile {
+      min-height: 92px;
+      padding: 14px 10px 14px 14px;
+    }
+    .cat-text b {
+      font-size: 0.92rem;
+    }
+    .cat-tile img {
+      width: 52px;
+      height: 52px;
+    }
+    .filters {
+      top: 62px;
+      margin: 12px -16px 14px;
+      padding: 10px 16px;
+    }
+    .card-img img {
+      padding: 10px;
+    }
+    .card-body {
+      padding: 12px;
+    }
+    .card h3 {
+      font-size: 0.95rem;
+    }
+    .origin {
+      display: none;
     }
     .price {
-      grid-column: 2;
-      text-align: left;
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-    }
-    .price strong {
-      font-size: 1.15rem;
+      font-size: 1.08rem;
     }
   }
 </style>

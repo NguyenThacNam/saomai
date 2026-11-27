@@ -24,7 +24,7 @@ const categoryByStt: Record<number, string> = {
 
 export interface SpecGroup {
   title: string;
-  items: { text: string; sub: boolean }[];
+  items: { key: string; text: string; sub: boolean }[];
 }
 
 export interface Product {
@@ -58,15 +58,36 @@ function parseSpec(spec: string): SpecGroup[] {
   // Dòng đầu thường lặp lại tên sản phẩm
   if (lines[0]?.startsWith('*')) lines.shift();
   const groups: SpecGroup[] = [{ title: '', items: [] }];
+  const current = () => groups[groups.length - 1];
+
+  // Một dòng trong Excel thường gộp nhiều ý: tách theo "; " (dòng dài) hoặc "./" "/-"
+  const push = (raw: string, sub: boolean) => {
+    const cleaned = raw.replace(/^[-▪+•]\s*/, '').trim();
+    if (!cleaned) return;
+    let parts = cleaned.split(/\.\/\s*|\/\s*-\s*/);
+    parts = parts.flatMap((t) => (t.length > 110 && t.includes('; ') ? t.split(/;\s+/) : [t]));
+    for (let t of parts) {
+      t = t.replace(/[;.,]\s*$/, '').trim();
+      if (!t) continue;
+      const m = t.match(/^([^:]{2,40}):\s*(.+)$/);
+      if (m) current().items.push({ key: m[1].trim(), text: m[2].trim(), sub });
+      else current().items.push({ key: '', text: t, sub });
+    }
+  };
+
   for (const line of lines) {
     if (line.startsWith('*')) {
-      const title = line.replace(/^\*+\s*/, '').replace(/[:;]\s*$/, '');
-      groups.push({ title, items: [] });
+      const body = line.replace(/^\*+\s*/, '');
+      const m = body.match(/^([^:]{2,60}):\s*(.*)$/);
+      if (m) {
+        groups.push({ title: m[1].trim(), items: [] });
+        if (m[2]) push(m[2], false);
+      } else {
+        groups.push({ title: body.replace(/[:;.]\s*$/, ''), items: [] });
+      }
       continue;
     }
-    const sub = /^[▪+•]/.test(line);
-    const text = line.replace(/^[-▪+•]\s*/, '').replace(/;\s*$/, '');
-    if (text) groups[groups.length - 1].items.push({ text, sub });
+    push(line, /^[▪+•]/.test(line));
   }
   return groups.filter((g) => g.title || g.items.length);
 }

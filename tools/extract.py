@@ -17,6 +17,8 @@ def sale_price(r, nxt):
         d = re.sub(r'[^0-9]', '', str(v))
         if d: return int(d)
     return None
+# Dong chua co gia o cot B: lay don gia chua VAT (cot J) cong them khoan nay
+FALLBACK_MARKUP = 300_000
 items = []
 for i, r in enumerate(rows[:-1]):
     if (ws.cell(r,2).value or '').strip() != 'Nam': continue
@@ -28,7 +30,7 @@ for i, r in enumerate(rows[:-1]):
         'stt': int(ws.cell(r,1).value), 'slug': slug(name), 'name': name,
         'code_origin': str(ws.cell(r,5).value).strip(), 'origin': parts[-1],
         'unit': ws.cell(r,7).value, 'vat': ws.cell(r,8).value,
-        'price': sale_price(r, rows[i+1]), 'cost_price': ws.cell(r,10).value, 'ref_price': ws.cell(r,15).value,
+        'price': sale_price(r, rows[i+1]) or (int(round(ws.cell(r,10).value)) + FALLBACK_MARKUP if ws.cell(r,10).value else None), 'cost_price': ws.cell(r,10).value, 'ref_price': ws.cell(r,15).value,
         'ref_link': link.hyperlink.target if link.hyperlink else None,
         'spec': spec, 'excel_row': r,
     })

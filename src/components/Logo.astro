@@ -1,0 +1,38 @@
+---
+import { company } from '../config';
+---
+
+<a class="logo" href="/" aria-label={`Trang chủ ${company.name}`}>
+  <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
+    <rect width="32" height="32" rx="7" fill="#0b57c2"></rect>
+    <path d="M16 5.5l2.6 7.9 7.9 2.6-7.9 2.6L16 26.5l-2.6-7.9L5.5 16l7.9-2.6z" fill="#fff"></path>
+    <circle cx="24.5" cy="7.5" r="2.2" fill="#f07a1a"></circle>
+  </svg>
+  <span>{company.name}</span>
+</a>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .logo span {
+    font-family: var(--display);
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.02em;
+  }
+  @media (max-width: 560px) {
+    .logo svg {
+      width: 30px;
+      height: 30px;
+    }
+    .logo span {
+      font-size: 1.5rem;
+    }
+  }
+</style>

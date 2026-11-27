@@ -8,3 +8,4 @@ __pycache__/
 
 # Ảnh gốc người dùng thả vào (bản dùng cho web nằm trong public/images/minh-hoa)
 /*.jpg
+tools/brand-cu/

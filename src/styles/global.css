@@ -1,7 +1,7 @@
 /*
   Kế hoạch thiết kế
-  - Màu lấy từ phòng học trong ảnh và logo BKAP:
-      Xanh BKAP  #0b57c2  (tường xanh, logo)  : hành động chính, liên kết
+  - Màu lấy từ phòng học trong ảnh và thương hiệu Sao Mai:
+      Xanh       #0b57c2  (tường xanh)  : hành động chính, liên kết
       Cam lab    #f07a1a  (tường cam)         : chỉ dùng cho điểm nhấn hiếm (focus, gạch dưới tiêu đề)
       Mực        #0e1b33                      : chữ, giá
       Trắng áo   #ffffff                      : nền thẻ, nền ảnh sản phẩm
@@ -88,10 +88,6 @@ a {
   align-items: center;
   gap: 28px;
   height: var(--header-h);
-}
-.logo img {
-  height: 36px;
-  width: auto;
 }
 .header-search {
   flex: 1;
@@ -244,9 +240,6 @@ a {
   }
   .site-header .wrap {
     gap: 12px;
-  }
-  .logo img {
-    height: 26px;
   }
   .site-nav .nav-text {
     display: none;

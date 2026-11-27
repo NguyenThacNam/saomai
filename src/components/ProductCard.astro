@@ -1,0 +1,142 @@
+---
+import ProductImage from './ProductImage.astro';
+import { formatPrice, type Product } from '../lib/products';
+
+interface Props {
+  p: Product;
+}
+const { p } = Astro.props;
+---
+
+<li class="card" data-search={p.searchText} style={`--c:${p.category.color}`}>
+  <a href={`/san-pham/${p.slug}/`}>
+    <div class:list={['card-img', { illu: !p.images.length }]}>
+      <ProductImage p={p} size={400} zoom />
+    </div>
+    <div class="card-body">
+      <p class="code">{p.model}</p>
+      <h3>{p.name}</h3>
+      <p class="origin">
+        {p.brand && p.brand !== p.model ? `${p.brand}, ` : ''}
+        {p.origin}
+      </p>
+    </div>
+    <p class="card-price">
+      {
+        p.price !== null ? (
+          <>
+            <strong>{formatPrice(p.price)}</strong>
+            <span>/ {p.unit.toLowerCase()}</span>
+          </>
+        ) : (
+          <strong class="ask">Liên hệ báo giá</strong>
+        )
+      }
+    </p>
+  </a>
+</li>
+
+<style>
+  .card a {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    color: inherit;
+    text-decoration: none;
+  }
+  .card a:hover {
+    border-color: var(--c);
+  }
+  .card a:hover h3 {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .card-img {
+    aspect-ratio: 1;
+    padding: 14px;
+    background: #fff;
+  }
+  .card-img.illu {
+    padding: 0;
+  }
+  .card-body {
+    flex: 1;
+    padding: 4px 18px 0;
+  }
+  .code {
+    margin: 0;
+    font-family: var(--display);
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    color: var(--c);
+    overflow-wrap: anywhere;
+  }
+  h3 {
+    margin: 6px 0 4px;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .origin {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+  }
+  .card-price {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin: 16px 0 0;
+    padding: 12px 18px 14px;
+    border-top: 1px dashed var(--line);
+  }
+  .card-price strong {
+    font-family: var(--display);
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+  .card-price strong.ask {
+    font-family: inherit;
+    font-size: 1rem;
+    color: var(--blue);
+  }
+  .card-price span {
+    font-size: 0.86rem;
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 560px) {
+    .card-img {
+      padding: 8px;
+    }
+    .card-body {
+      padding: 2px 12px 0;
+    }
+    .code {
+      font-size: 1rem;
+    }
+    h3 {
+      font-size: 0.92rem;
+    }
+    .origin {
+      display: none;
+    }
+    .card-price {
+      flex-wrap: wrap;
+      padding: 10px 12px 12px;
+    }
+    .card-price strong {
+      font-size: 1.3rem;
+    }
+  }
+</style>

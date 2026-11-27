@@ -1,15 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
-import ProductImage from '../components/ProductImage.astro';
-import { products, categories, formatPrice, ILLUSTRATION } from '../lib/products';
+import ProductCard from '../components/ProductCard.astro';
+import { products, categories, ILLUSTRATION } from '../lib/products';
+import { company } from '../config';
 import { priceNote } from '../config';
 
 const groups = categories.map((c) => ({ ...c, items: products.filter((p) => p.category.id === c.id) }));
 ---
 
 <Base
-  title="Thiết bị phòng học STEM | BKAP"
-  description={`Tra cứu ${products.length} thiết bị phòng học STEM do BKAP cung cấp: thông số kỹ thuật, mã hiệu, xuất xứ và giá.`}
+  title={`Thiết bị phòng học STEM | ${company.name}`}
+  description={`Thiết bị phòng học STEM do ${company.name} cung cấp cho nhà trường: thông số kỹ thuật, mã hiệu, xuất xứ và giá.`}
   hideSearch
 >
   <section class="hero">
@@ -17,8 +18,8 @@ const groups = categories.map((c) => ({ ...c, items: products.filter((p) => p.ca
     <div class="wrap hero-inner">
       <h1>Thiết bị cho phòng học STEM</h1>
       <p>
-        {products.length} thiết bị BKAP đang cung cấp cho nhà trường, có mã hiệu, xuất xứ, thông số kỹ thuật và giá
-        của từng món.
+        Màn hình tương tác, máy in 3D, kính hiển vi, bộ thí nghiệm và dụng cụ chế tạo cho nhà trường. Xem thông số kỹ
+        thuật và giá của từng thiết bị.
       </p>
     </div>
   </section>
@@ -34,11 +35,11 @@ const groups = categories.map((c) => ({ ...c, items: products.filter((p) => p.ca
         <input id="q" type="search" autocomplete="off" placeholder="Tìm tên, mã hiệu hoặc hãng" />
       </form>
       <div class="filters" role="group" aria-label="Lọc theo nhóm">
-        <button type="button" class="tab is-on" data-cat="" aria-pressed="true">Tất cả <span>{products.length}</span></button>
+        <button type="button" class="tab is-on" data-cat="" aria-pressed="true">Tất cả</button>
         {
           groups.map((g) => (
             <button type="button" class="tab" data-cat={g.id} aria-pressed="false" style={`--c:${g.color}`}>
-              {g.name} <span>{g.items.length}</span>
+              {g.name}
             </button>
           ))
         }
@@ -57,33 +58,7 @@ const groups = categories.map((c) => ({ ...c, items: products.filter((p) => p.ca
             <p>{g.blurb}</p>
           </header>
           <ul class="grid">
-            {g.items.map((p) => (
-              <li class="card" data-search={p.searchText}>
-                <a href={`/san-pham/${p.slug}/`}>
-                  <div class="card-img">
-                    <ProductImage p={p} size={400} zoom />
-                  </div>
-                  <div class="card-body">
-                    <p class="code">{p.model}</p>
-                    <h3>{p.name}</h3>
-                    <p class="origin">
-                      {p.brand && p.brand !== p.model ? `${p.brand}, ` : ''}
-                      {p.origin}
-                    </p>
-                  </div>
-                  <p class="card-price">
-                    {p.price !== null ? (
-                      <>
-                        <strong>{formatPrice(p.price)}</strong>
-                        <span>/ {p.unit.toLowerCase()}</span>
-                      </>
-                    ) : (
-                      <strong class="ask">Liên hệ báo giá</strong>
-                    )}
-                  </p>
-                </a>
-              </li>
-            ))}
+            {g.items.map((p) => <ProductCard p={p} />)}
           </ul>
         </section>
       ))
@@ -206,12 +181,12 @@ const groups = categories.map((c) => ({ ...c, items: products.filter((p) => p.ca
   }
   h1 {
     margin: 0;
-    max-width: 11ch;
+    max-width: 13ch;
     font-family: var(--display);
-    font-size: clamp(3.2rem, 9vw, 7rem);
+    font-size: clamp(2.6rem, 5.4vw, 4.4rem);
     font-weight: 700;
-    line-height: 0.92;
-    letter-spacing: -0.01em;
+    line-height: 1.18;
+    letter-spacing: 0.025em;
   }
   h1::after {
     content: '';
@@ -323,9 +298,10 @@ const groups = categories.map((c) => ({ ...c, items: products.filter((p) => p.ca
   .group-head h2 {
     margin: 0;
     font-family: var(--display);
-    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-size: clamp(1.8rem, 3.4vw, 2.4rem);
     font-weight: 700;
-    line-height: 1;
+    line-height: 1.15;
+    letter-spacing: 0.02em;
   }
   .group-head p {
     margin: 0;
@@ -340,82 +316,6 @@ const groups = categories.map((c) => ({ ...c, items: products.filter((p) => p.ca
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 20px;
   }
-  .card a {
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    overflow: hidden;
-    color: inherit;
-    text-decoration: none;
-  }
-  .card a:hover {
-    border-color: var(--c);
-  }
-  .card a:hover h3 {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 3px;
-  }
-  .card-img {
-    aspect-ratio: 1;
-    padding: 14px;
-    background: #fff;
-  }
-  .card-img:has(.pimg-illu) {
-    padding: 0;
-  }
-  .card-body {
-    flex: 1;
-    padding: 4px 18px 0;
-  }
-  .code {
-    margin: 0;
-    font-family: var(--display);
-    font-size: 1.18rem;
-    font-weight: 600;
-    line-height: 1.15;
-    color: var(--c);
-    overflow-wrap: anywhere;
-  }
-  .card h3 {
-    margin: 6px 0 4px;
-    font-size: 1rem;
-    font-weight: 700;
-    line-height: 1.35;
-  }
-  .origin {
-    margin: 0;
-    font-size: 0.88rem;
-    color: var(--ink-soft);
-  }
-  .card-price {
-    display: flex;
-    align-items: baseline;
-    gap: 6px;
-    margin: 16px 0 0;
-    padding: 12px 18px 14px;
-    border-top: 1px dashed var(--line);
-  }
-  .card-price strong {
-    font-family: var(--display);
-    font-size: 1.7rem;
-    font-weight: 700;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
-  }
-  .card-price strong.ask {
-    font-family: inherit;
-    font-size: 1rem;
-    color: var(--blue);
-  }
-  .card-price span {
-    font-size: 0.86rem;
-    color: var(--ink-soft);
-  }
-
   .empty {
     margin-top: 40px;
     padding: 48px 20px;
@@ -495,28 +395,6 @@ const groups = categories.map((c) => ({ ...c, items: products.filter((p) => p.ca
     }
     .group {
       margin-top: 44px;
-    }
-    .card-img {
-      padding: 8px;
-    }
-    .card-body {
-      padding: 2px 12px 0;
-    }
-    .code {
-      font-size: 1.02rem;
-    }
-    .card h3 {
-      font-size: 0.92rem;
-    }
-    .origin {
-      display: none;
-    }
-    .card-price {
-      flex-wrap: wrap;
-      padding: 10px 12px 12px;
-    }
-    .card-price strong {
-      font-size: 1.35rem;
     }
   }
 </style>

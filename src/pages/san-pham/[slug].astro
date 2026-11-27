@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ProductImage from '../../components/ProductImage.astro';
+import ProductCard from '../../components/ProductCard.astro';
 import { products, formatPrice } from '../../lib/products';
 import { company, priceNote } from '../../config';
 
@@ -10,130 +11,178 @@ export function getStaticPaths() {
 
 const { p } = Astro.props;
 const zaloLink = company.zalo ? `https://zalo.me/${company.zalo.replace(/\D/g, '')}` : '';
+const phoneLink = company.phone ? `tel:${company.phone.replace(/\s/g, '')}` : '';
+const primaryHref = zaloLink || phoneLink || '#lien-he';
+const primaryLabel = zaloLink ? 'Nhắn Zalo đặt hàng' : phoneLink ? `Gọi ${company.phone}` : 'Liên hệ đặt hàng';
+
 const related = products.filter((x) => x.category.id === p.category.id && x.slug !== p.slug).slice(0, 4);
-const OPEN_GROUPS = 3;
+
+// Thông số nổi bật: các cặp "tên: giá trị" ngắn gọn, mỗi tên chỉ lấy một lần
+const seen = new Set<string>();
+const highlights = p.specGroups
+  .flatMap((g) => g.items)
+  .filter((it) => it.key && it.key.length <= 28 && it.text.length <= 42 && !/^(gồm|bao gồm|cung cấp)/i.test(it.key))
+  .filter((it) => (seen.has(it.key) ? false : (seen.add(it.key), true)))
+  .slice(0, 6);
+
+const sections = p.specGroups.map((g, i) => ({ ...g, id: `tskt-${i + 1}` }));
+const toc = sections.filter((g) => g.title && g.items.length);
 ---
 
 <Base
-  title={`${p.name} | BKAP`}
-  description={`${p.name}, mã hiệu ${p.model}, xuất xứ ${p.origin}. Xem thông số kỹ thuật và giá tại BKAP.`}
+  title={`${p.name} | ${company.name}`}
+  description={`${p.name}, mã hiệu ${p.model}, xuất xứ ${p.origin}. Xem thông số kỹ thuật và giá tại ${company.name}.`}
   image={p.images[0]}
 >
-  <div class="wrap page" style={`--c:${p.category.color}`}>
-    <nav class="crumbs" aria-label="Đường dẫn">
-      <a href="/">Trang chủ</a>
-      <span aria-hidden="true">›</span>
-      <a href={`/?#san-pham`}>{p.category.name}</a>
-      <span aria-hidden="true">›</span>
-      <span aria-current="page">{p.name}</span>
-    </nav>
+  <div class="page" style={`--c:${p.category.color}`}>
+    <section class="top">
+      <div class="wrap top-grid">
+        <div class="intro">
+          <nav class="crumbs" aria-label="Đường dẫn">
+            <a href="/">Trang chủ</a>
+            <span aria-hidden="true">/</span>
+            <a href="/#san-pham">{p.category.name}</a>
+          </nav>
+          <p class="code">{p.model}</p>
+          <h1>{p.name}</h1>
+          <p class="made">
+            {p.brand && p.brand !== p.model ? <>Hãng {p.brand}, </> : null}
+            sản xuất tại {p.origin}
+          </p>
 
-    <article class="product">
-      <div class="gallery">
-        <div class:list={['stage', { illu: !p.images.length }]}>
-          <ProductImage p={p} size={640} eager id="main-img" />
-        </div>
-        {
-          p.images.length > 1 && (
-            <div class="thumbs">
-              {p.images.map((src, i) => (
-                <button type="button" data-src={src} aria-label={`Xem ảnh ${i + 1}`} aria-current={i === 0 ? 'true' : 'false'}>
-                  <img src={src} alt="" width="76" height="76" loading="lazy" />
-                </button>
-              ))}
+          <div class="buy">
+            {
+              p.price !== null ? (
+                <p class="price">
+                  <strong>{formatPrice(p.price)}</strong>
+                  <span>/ {p.unit.toLowerCase()}</span>
+                </p>
+              ) : (
+                <p class="price">
+                  <strong class="ask">Liên hệ báo giá</strong>
+                </p>
+              )
+            }
+            {priceNote && p.price !== null && <p class="price-note">{priceNote}</p>}
+            <div class="actions">
+              <a class="btn btn-light" href={primaryHref}>{primaryLabel}</a>
+              {zaloLink && phoneLink && <a class="btn btn-outline" href={phoneLink}>Gọi {company.phone}</a>}
             </div>
-          )
-        }
-        {p.imageIsSimilar && <p class="img-note">Ảnh minh họa cùng dòng sản phẩm, mẫu giao thực tế có thể khác.</p>}
-        {!p.images.length && <p class="img-note">Ảnh minh họa phòng học STEM. Ảnh chụp thực tế của thiết bị đang được cập nhật.</p>}
-      </div>
-
-      <div class="summary">
-        <p class="code">{p.model}</p>
-        <h1>{p.name}</h1>
-
-        <div class="price-box">
-          {
-            p.price !== null ? (
-              <p class="price">
-                <strong>{formatPrice(p.price)}</strong>
-                <span>/ {p.unit.toLowerCase()}</span>
-              </p>
-            ) : (
-              <p class="price">
-                <strong class="ask">Liên hệ báo giá</strong>
-              </p>
-            )
-          }
-          {priceNote && p.price !== null && <p class="price-note">{priceNote}</p>}
-          <div class="actions">
-            {zaloLink && <a class="btn" href={zaloLink}>Nhắn Zalo đặt hàng</a>}
-            {company.phone && <a class="btn btn-ghost" href={`tel:${company.phone.replace(/\s/g, '')}`}>Gọi {company.phone}</a>}
-            {!zaloLink && !company.phone && <a class="btn" href="#lien-he">Liên hệ đặt hàng</a>}
           </div>
         </div>
 
-        <dl class="facts">
-          <div><dt>Mã hiệu</dt><dd>{p.model}</dd></div>
-          {p.brand && p.brand !== p.model && <div><dt>Hãng</dt><dd>{p.brand}</dd></div>}
-          <div><dt>Xuất xứ</dt><dd>{p.origin}</dd></div>
-          <div><dt>Đơn vị tính</dt><dd>{p.unit}</dd></div>
-        </dl>
+        <div class="gallery">
+          <div class:list={['stage', { illu: !p.images.length }]}>
+            <ProductImage p={p} size={640} eager id="main-img" />
+          </div>
+          {
+            p.images.length > 1 && (
+              <div class="thumbs">
+                {p.images.map((src, i) => (
+                  <button type="button" data-src={src} aria-label={`Xem ảnh ${i + 1}`} aria-current={i === 0 ? 'true' : 'false'}>
+                    <img src={src} alt="" width="72" height="72" loading="lazy" />
+                  </button>
+                ))}
+              </div>
+            )
+          }
+          {p.imageIsSimilar && <p class="img-note">Ảnh cùng dòng sản phẩm, mẫu giao thực tế có thể khác.</p>}
+          {!p.images.length && <p class="img-note">Ảnh minh họa phòng học STEM. Ảnh chụp thiết bị đang được cập nhật.</p>}
+        </div>
       </div>
-    </article>
-
-    <section class="specs" aria-labelledby="spec-title">
-      <h2 id="spec-title">Thông số kỹ thuật</h2>
-      {
-        p.specGroups.map((g, i) => {
-          const body = g.items.length > 0 && (
-            <table>
-              <tbody>
-                {g.items.map((it) =>
-                  it.key ? (
-                    <tr class:list={{ sub: it.sub }}>
-                      <th scope="row">{it.key}</th>
-                      <td>{it.text}</td>
-                    </tr>
-                  ) : (
-                    <tr class:list={{ sub: it.sub }}>
-                      <td colspan="2">{it.text}</td>
-                    </tr>
-                  )
-                )}
-              </tbody>
-            </table>
-          );
-          if (!g.title) return <div class="group">{body}</div>;
-          if (!g.items.length) return <p class="group-line">{g.title}</p>;
-          return (
-            <details class="group" open={i < OPEN_GROUPS}>
-              <summary>{g.title}</summary>
-              {body}
-            </details>
-          );
-        })
-      }
     </section>
 
-    {
-      related.length > 0 && (
-        <section class="related" aria-labelledby="related-title">
-          <h2 id="related-title">Thiết bị cùng nhóm</h2>
-          <ul>
-            {related.map((r) => (
-              <li>
-                <a href={`/san-pham/${r.slug}/`}>
-                  <div class:list={['r-img', { illu: !r.images.length }]}><ProductImage p={r} size={240} zoom /></div>
-                  <span class="r-name">{r.name}</span>
-                  <span class="r-price">{r.price !== null ? formatPrice(r.price) : 'Liên hệ báo giá'}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )
-    }
+    <div class="wrap">
+      <dl class="facts">
+        <div><dt>Mã hiệu</dt><dd>{p.model}</dd></div>
+        {p.brand && p.brand !== p.model && <div><dt>Hãng</dt><dd>{p.brand}</dd></div>}
+        <div><dt>Xuất xứ</dt><dd>{p.origin}</dd></div>
+        <div><dt>Đơn vị tính</dt><dd>{p.unit}</dd></div>
+        <div><dt>Nhóm</dt><dd>{p.category.name}</dd></div>
+      </dl>
+
+      {
+        highlights.length >= 3 && (
+          <section class="highlights" aria-labelledby="hl-title">
+            <h2 id="hl-title">Thông số nổi bật</h2>
+            <ul>
+              {highlights.map((h) => (
+                <li>
+                  <span>{h.key}</span>
+                  <b>{h.text}</b>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      <section class:list={['specs', { 'has-toc': toc.length >= 2 }]} aria-labelledby="spec-title">
+        <h2 id="spec-title">Thông số kỹ thuật đầy đủ</h2>
+        <div class="spec-layout">
+          {
+            toc.length >= 2 && (
+              <nav class="toc" aria-label="Các phần thông số">
+                <ul>
+                  {toc.map((g) => (
+                    <li>
+                      <a href={`#${g.id}`}>{g.title}</a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )
+          }
+          <div class="spec-body">
+            {
+              sections.map((g) =>
+                !g.items.length ? (
+                  <p class="spec-note" id={g.id}>{g.title}</p>
+                ) : (
+                  <div class="spec-group" id={g.id}>
+                    {g.title && <h3>{g.title}</h3>}
+                    <table>
+                      <tbody>
+                        {g.items.map((it) =>
+                          it.key ? (
+                            <tr>
+                              <th scope="row">{it.key}</th>
+                              <td>{it.text}</td>
+                            </tr>
+                          ) : (
+                            <tr class:list={{ sub: it.sub }}>
+                              <td colspan="2">{it.text}</td>
+                            </tr>
+                          )
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                )
+              )
+            }
+          </div>
+        </div>
+      </section>
+
+      {
+        related.length > 0 && (
+          <section class="related" aria-labelledby="related-title">
+            <h2 id="related-title">Cùng nhóm {p.category.name.toLowerCase()}</h2>
+            <ul class="grid">
+              {related.map((r) => (
+                <ProductCard p={r} />
+              ))}
+            </ul>
+          </section>
+        )
+      }
+    </div>
+
+    <div class="mobile-bar">
+      <strong>{formatPrice(p.price)}</strong>
+      <a class="btn" href={primaryHref}>{zaloLink ? 'Nhắn Zalo' : phoneLink ? 'Gọi ngay' : 'Liên hệ'}</a>
+    </div>
   </div>
 </Base>
 
@@ -151,40 +200,127 @@ const OPEN_GROUPS = 3;
 </script>
 
 <style>
+  /* ---------- Dải đầu trang ---------- */
+  .top {
+    background: #08142d;
+    color: #fff;
+  }
+  .top-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 56px;
+    align-items: start;
+    padding-top: 28px;
+  }
+  .intro {
+    padding-bottom: 48px;
+  }
   .crumbs {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    padding: 22px 0 20px;
+    margin-bottom: 36px;
     font-size: 0.9rem;
-    color: var(--ink-soft);
+    color: #8fa1c4;
   }
   .crumbs a {
-    color: var(--ink-soft);
+    color: #c3cfe6;
   }
-  .crumbs [aria-current] {
-    color: var(--ink);
+  .code {
+    margin: 0;
+    font-family: var(--display);
+    font-size: 1.6rem;
     font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.03em;
+    color: var(--orange);
+    overflow-wrap: anywhere;
+  }
+  h1 {
+    margin: 10px 0 10px;
+    font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+    font-weight: 800;
+    line-height: 1.22;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .made {
+    margin: 0;
+    color: #aebbd6;
+  }
+  .buy {
+    margin-top: 32px;
+    padding-top: 26px;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  .price {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .price strong {
+    font-family: var(--display);
+    font-size: clamp(2.8rem, 5vw, 3.8rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .price strong.ask {
+    font-family: inherit;
+    font-size: 1.8rem;
+    font-weight: 800;
+  }
+  .price span {
+    font-size: 1.1rem;
+    color: #aebbd6;
+  }
+  .price-note {
+    margin: 6px 0 0;
+    font-size: 0.9rem;
+    color: #aebbd6;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+  }
+  .actions .btn {
+    min-height: 52px;
+    padding: 0 28px;
+  }
+  .btn-light {
+    background: #fff;
+    color: var(--ink);
+  }
+  .btn-light:hover {
+    background: #dfe7f5;
+  }
+  .btn-outline {
+    background: transparent;
+    color: #fff;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.5);
+  }
+  .btn-outline:hover {
+    background: rgba(255, 255, 255, 0.08);
   }
 
-  .product {
-    display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-    gap: 48px;
-    align-items: start;
-  }
+  /* Ảnh chồng xuống dưới mép dải tối */
   .gallery {
-    position: sticky;
-    top: calc(var(--header-h) + 20px);
+    margin-bottom: -120px;
+    position: relative;
+    z-index: 1;
   }
   .stage {
     aspect-ratio: 1;
-    display: grid;
-    place-items: center;
-    padding: 28px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
+    padding: 32px;
     background: #fff;
+    border-radius: var(--radius);
+    border-bottom: 6px solid var(--c);
+    box-shadow: 0 30px 60px -30px rgba(8, 20, 45, 0.6);
     overflow: hidden;
   }
   .stage.illu {
@@ -196,11 +332,11 @@ const OPEN_GROUPS = 3;
     margin-top: 12px;
   }
   .thumbs button {
-    width: 76px;
-    height: 76px;
+    width: 72px;
+    height: 72px;
     padding: 6px;
     border: 2px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius);
     background: #fff;
     cursor: pointer;
   }
@@ -213,128 +349,144 @@ const OPEN_GROUPS = 3;
     object-fit: contain;
   }
   .img-note {
-    margin: 12px 0 0;
+    margin: 10px 0 0;
     font-size: 0.86rem;
     color: var(--ink-soft);
   }
 
-  .code {
-    margin: 0;
-    font-family: var(--display);
-    font-size: 1.5rem;
-    font-weight: 600;
-    line-height: 1.1;
-    color: var(--c);
-    overflow-wrap: anywhere;
-  }
-  h1 {
-    margin: 8px 0 22px;
-    font-size: clamp(1.7rem, 3.2vw, 2.4rem);
-    font-weight: 800;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-    text-wrap: balance;
-  }
-  .price-box {
-    padding: 20px 0 22px;
-    border-top: 3px solid var(--ink);
-    border-bottom: 1px solid var(--line);
-  }
-  .price {
-    margin: 0;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 8px;
-  }
-  .price strong {
-    font-family: var(--display);
-    font-size: clamp(2.6rem, 5vw, 3.4rem);
-    font-weight: 700;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
-  }
-  .price strong.ask {
-    font-size: 1.6rem;
-    color: var(--blue);
-  }
-  .price span {
-    color: var(--ink-soft);
-    font-size: 1.05rem;
-  }
-  .price-note {
-    margin: 6px 0 0;
-    font-size: 0.9rem;
-    color: var(--ink-soft);
-  }
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 18px;
-  }
-  .actions .btn {
-    min-height: 50px;
-    padding: 0 26px;
-  }
+  /* ---------- Thông tin nhanh ---------- */
   .facts {
-    margin: 8px 0 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 32px;
+    align-content: start;
+    width: calc(50% - 28px);
+    min-height: 230px; /* chừa chỗ cho phần ảnh chồng xuống từ dải tối */
+    margin: 28px 0 0;
   }
   .facts div {
-    display: grid;
-    grid-template-columns: 120px minmax(0, 1fr);
-    gap: 12px;
-    padding: 11px 0;
+    padding: 12px 0;
     border-bottom: 1px solid var(--line);
   }
   .facts dt {
+    font-size: 0.86rem;
     color: var(--ink-soft);
   }
   .facts dd {
-    margin: 0;
-    font-weight: 600;
+    margin: 2px 0 0;
+    font-weight: 700;
     overflow-wrap: anywhere;
   }
 
-  /* ---------- Thông số ---------- */
   h2 {
-    margin: 0 0 18px;
+    margin: 0 0 20px;
     font-family: var(--display);
-    font-size: 2.3rem;
+    font-size: clamp(1.8rem, 3vw, 2.2rem);
     font-weight: 700;
-    line-height: 1;
+    line-height: 1.15;
+    letter-spacing: 0.02em;
   }
+
+  /* ---------- Thông số nổi bật ---------- */
+  .highlights {
+    margin-top: 40px;
+  }
+  .highlights ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .highlights li {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    padding: 18px 20px 20px;
+    background: #fff;
+  }
+  .highlights span {
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+  }
+  .highlights b {
+    font-family: var(--display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- Thông số đầy đủ ---------- */
   .specs {
-    margin-top: 48px;
-    max-width: 880px;
+    margin-top: 56px;
   }
-  .group {
+  .facts + .specs {
+    margin-top: 40px;
+  }
+  .has-toc .spec-layout {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+  .toc {
+    position: sticky;
+    top: calc(var(--header-h) + 20px);
+  }
+  .toc ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-left: 2px solid var(--line);
+  }
+  .toc a {
+    display: block;
+    margin-left: -2px;
+    padding: 8px 0 8px 14px;
+    border-left: 2px solid transparent;
+    color: var(--ink-soft);
+    font-size: 0.94rem;
+    text-decoration: none;
+  }
+  .toc a:hover {
+    color: var(--ink);
+    border-left-color: var(--c);
+  }
+  .spec-body {
+    max-width: 860px;
+  }
+  .spec-group {
     background: #fff;
     border: 1px solid var(--line);
     border-radius: var(--radius);
     overflow: hidden;
   }
-  .group + .group,
-  .group + .group-line,
-  .group-line + .group,
-  .group-line + .group-line {
-    margin-top: 10px;
+  .spec-group + .spec-group,
+  .spec-group + .spec-note,
+  .spec-note + .spec-group,
+  .spec-note + .spec-note {
+    margin-top: 14px;
   }
-  .group-line {
+  .spec-group h3 {
     margin: 0;
-    padding: 15px 20px;
+    padding: 14px 20px;
+    border-bottom: 2px solid var(--c);
+    font-size: 1.02rem;
+    font-weight: 700;
+  }
+  .spec-note {
+    margin: 0;
+    padding: 14px 20px;
     background: #fff;
     border: 1px solid var(--line);
     border-radius: var(--radius);
-  }
-  summary {
-    padding: 16px 20px;
-    font-weight: 700;
-    cursor: pointer;
-    list-style-position: inside;
-  }
-  summary:hover {
-    color: var(--blue);
   }
   table {
     width: 100%;
@@ -345,9 +497,6 @@ const OPEN_GROUPS = 3;
   tr + tr td {
     border-top: 1px solid #edf1f7;
   }
-  details[open] table {
-    border-top: 1px solid var(--line);
-  }
   th,
   td {
     padding: 11px 20px;
@@ -355,7 +504,7 @@ const OPEN_GROUPS = 3;
     vertical-align: top;
   }
   th {
-    width: 32%;
+    width: 34%;
     font-weight: 600;
     color: var(--ink-soft);
   }
@@ -367,7 +516,7 @@ const OPEN_GROUPS = 3;
     content: '';
     position: absolute;
     left: 22px;
-    top: 21px;
+    top: 20px;
     width: 6px;
     height: 6px;
     border-radius: 50%;
@@ -376,87 +525,110 @@ const OPEN_GROUPS = 3;
 
   /* ---------- Cùng nhóm ---------- */
   .related {
-    margin-top: 56px;
+    margin-top: 72px;
   }
-  .related ul {
+  .grid {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
-  }
-  .related a {
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 14px;
-    background: #fff;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    color: inherit;
-    text-decoration: none;
-  }
-  .related a:hover {
-    border-color: var(--c);
-  }
-  .r-img.illu {
-    margin: -14px -14px 6px;
-  }
-  .r-img {
-    aspect-ratio: 1;
-    margin-bottom: 6px;
-  }
-  .r-img img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-  .r-name {
-    font-weight: 600;
-    line-height: 1.35;
-  }
-  .r-price {
-    margin-top: auto;
-    font-family: var(--display);
-    font-size: 1.35rem;
-    font-weight: 700;
+    gap: 20px;
   }
 
-  @media (max-width: 900px) {
-    .product {
+  .mobile-bar {
+    display: none;
+  }
+
+  @media (max-width: 1000px) {
+    .has-toc .spec-layout {
       grid-template-columns: 1fr;
-      gap: 24px;
-      padding: 16px;
+    }
+    .toc {
+      display: none;
+    }
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+  }
+  @media (max-width: 820px) {
+    .top-grid {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .intro {
+      padding-bottom: 28px;
+    }
+    .crumbs {
+      margin-bottom: 20px;
     }
     .gallery {
-      position: static;
+      margin: 0 -16px;
+      padding-bottom: 4px;
+      background: var(--paper);
     }
-    .related ul {
+    .stage {
+      border-radius: 0;
+      box-shadow: none;
+    }
+    .thumbs,
+    .img-note {
+      padding: 0 16px;
+    }
+    .facts {
+      width: auto;
+      min-height: 0;
+    }
+    .highlights,
+    .facts + .specs {
+      margin-top: 40px;
+    }
+    .highlights ul {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .mobile-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      background: #fff;
+      border-top: 1px solid var(--line);
+    }
+    .mobile-bar strong {
+      font-family: var(--display);
+      font-size: 1.6rem;
+      letter-spacing: 0.02em;
+    }
+    .page {
+      padding-bottom: 72px;
     }
   }
   @media (max-width: 560px) {
-    .crumbs [aria-current],
-    .crumbs span:nth-of-type(2) {
-      display: none;
+    .highlights b {
+      font-size: 1.25rem;
     }
-    .price-box {
-      padding: 18px;
-    }
-    .actions .btn {
-      flex: 1;
+    .highlights li {
+      padding: 14px;
     }
     th,
     td {
       padding: 10px 14px;
     }
     th {
-      width: 40%;
+      width: 42%;
     }
-    summary {
-      padding: 14px;
+    .spec-group h3 {
+      padding: 12px 14px;
+    }
+    .actions .btn {
+      flex: 1;
     }
   }
 </style>

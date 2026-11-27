@@ -5,7 +5,7 @@ export const company = {
   name: 'Sao Mai',
   fullName: 'Công ty Cổ phần Thiết bị Giáo dục Sao Mai',
   taxCode: '0106209026',
-  phone: '', // ví dụ: '0912 345 678'
+  phone: '0904 163 732',
   zalo: '', // số Zalo, chỉ gồm chữ số, ví dụ: '0912345678'
   email: '',
   address: 'Thôn An Mỹ, xã Thượng Vực, huyện Chương Mỹ, Hà Nội',

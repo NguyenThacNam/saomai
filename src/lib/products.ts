@@ -75,7 +75,7 @@ function parseSpec(spec: string): SpecGroup[] {
     let parts = cleaned.split(/\.\/\s*|\/\s*-\s*/);
     parts = parts.flatMap((t) => (t.length > 110 && t.includes('; ') ? t.split(/;\s+/) : [t]));
     for (let t of parts) {
-      t = t.replace(/[;.,]\s*$/, '').trim();
+      t = t.replace(/^[-–•▪+]\s*/, '').replace(/[;.,]\s*$/, '').trim();
       if (!t) continue;
       const m = t.match(/^([^:()]{2,40}):\s*(.+)$/);
       if (m) current().items.push({ key: m[1].trim(), text: m[2].trim(), sub });

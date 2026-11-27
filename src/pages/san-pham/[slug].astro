@@ -18,14 +18,37 @@ const primaryLabel = zaloLink ? 'Nhắn Zalo đặt hàng' : phoneLink ? `Gọi 
 const related = products.filter((x) => x.category.id === p.category.id && x.slug !== p.slug).slice(0, 4);
 
 // Thông số nổi bật: các cặp "tên: giá trị" ngắn gọn, mỗi tên chỉ lấy một lần
+// Bỏ qua: chứng chỉ (ISO, CE...), tên thông số lặp nhiều lần (đứng riêng không rõ nghĩa)
+const keyCount = new Map<string, number>();
+p.specGroups.flatMap((g) => g.items).forEach((it) => it.key && keyCount.set(it.key, (keyCount.get(it.key) ?? 0) + 1));
 const seen = new Set<string>();
 const highlights = p.specGroups
   .flatMap((g) => g.items)
-  .filter((it) => it.key && it.key.length <= 28 && it.text.length <= 42 && !/^(gồm|bao gồm|cung cấp)/i.test(it.key))
+  .filter(
+    (it) =>
+      it.key &&
+      it.key.length <= 28 &&
+      it.text.length <= 42 &&
+      keyCount.get(it.key) === 1 &&
+      !/^(gồm|bao gồm|cung cấp|iso|ce|fcc|ccc|rohs|chứng)/i.test(it.key) &&
+      !/hệ thống quản lý|chứng nhận/i.test(it.text)
+  )
   .filter((it) => (seen.has(it.key) ? false : (seen.add(it.key), true)))
   .slice(0, 6);
 
-const sections = p.specGroups.map((g, i) => ({ ...g, id: `tskt-${i + 1}` }));
+type Row = { kind: 'kv'; key: string; text: string } | { kind: 'list'; items: string[] } | { kind: 'head'; text: string };
+const toRows = (items: { key: string; text: string }[]): Row[] => {
+  const rows: Row[] = [];
+  for (const it of items) {
+    const last = rows[rows.length - 1];
+    if (it.key) rows.push({ kind: 'kv', key: it.key, text: it.text });
+    else if (/:\s*$/.test(it.text)) rows.push({ kind: 'head', text: it.text.replace(/:\s*$/, '') });
+    else if (last && last.kind === 'list') last.items.push(it.text);
+    else rows.push({ kind: 'list', items: [it.text] });
+  }
+  return rows;
+};
+const sections = p.specGroups.map((g, i) => ({ ...g, id: `tskt-${i + 1}`, rows: toRows(g.items) }));
 const toc = sections.filter((g) => g.title && g.items.length);
 ---
 
@@ -143,15 +166,29 @@ const toc = sections.filter((g) => g.title && g.items.length);
                     {g.title && <h3>{g.title}</h3>}
                     <table>
                       <tbody>
-                        {g.items.map((it) =>
-                          it.key ? (
+                        {g.rows.map((r) =>
+                          r.kind === 'kv' ? (
                             <tr>
-                              <th scope="row">{it.key}</th>
-                              <td>{it.text}</td>
+                              <th scope="row">{r.key}</th>
+                              <td>{r.text}</td>
+                            </tr>
+                          ) : r.kind === 'head' ? (
+                            <tr class="head-row">
+                              <th colspan="2" scope="colgroup">{r.text}</th>
                             </tr>
                           ) : (
-                            <tr class:list={{ sub: it.sub }}>
-                              <td colspan="2">{it.text}</td>
+                            <tr class="list-row">
+                              <td colspan="2">
+                                {r.items.length === 1 ? (
+                                  r.items[0]
+                                ) : (
+                                  <ul>
+                                    {r.items.map((t) => (
+                                      <li>{t}</li>
+                                    ))}
+                                  </ul>
+                                )}
+                              </td>
                             </tr>
                           )
                         )}
@@ -460,7 +497,7 @@ const toc = sections.filter((g) => g.title && g.items.length);
     border-left-color: var(--c);
   }
   .spec-body {
-    max-width: 860px;
+    min-width: 0;
   }
   .spec-group {
     background: #fff;
@@ -508,19 +545,37 @@ const toc = sections.filter((g) => g.title && g.items.length);
     font-weight: 600;
     color: var(--ink-soft);
   }
-  tr.sub td[colspan] {
-    padding-left: 38px;
-    position: relative;
+  .list-row ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    columns: 2 320px;
+    column-gap: 40px;
   }
-  tr.sub td[colspan]::before {
+  .list-row li {
+    position: relative;
+    break-inside: avoid;
+    padding: 4px 0 4px 18px;
+  }
+  .list-row li::before {
     content: '';
     position: absolute;
-    left: 22px;
-    top: 20px;
+    left: 2px;
+    top: 0.95em;
     width: 6px;
     height: 6px;
     border-radius: 50%;
     background: var(--c);
+  }
+  th {
+    width: 26%;
+  }
+  .head-row th {
+    width: auto;
+    padding-top: 16px;
+    background: #f7f9fc;
+    color: var(--ink);
+    font-weight: 700;
   }
 
   /* ---------- Cùng nhóm ---------- */

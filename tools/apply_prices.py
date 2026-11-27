@@ -1,14 +1,13 @@
 # Cap nhat GIA san pham tren web (chi doi gia; ten, ma hieu, thong so, duong link giu nguyen).
 #  1) File "22 sp.xlsx": dong STT 1..22 tuong ung STT 22..43 cua bao gia; web chi co den STT 35.
-#     Moi san pham lay dung cot Gia 1/2/3 da chot truoc day (xem CHOICE, khop nhan trong sheet check-hang).
+#     Tat ca lay cot Gia 2 (xem CHOICE).
 #  2) MANUAL: gia nhap tay cho cac san pham khong co trong file.
 # Chay SAU tools/extract.py:
 #   python tools/extract.py Bao-gia.xlsx data/products.json
 #   python tools/apply_prices.py "22 sp.xlsx" data/products.json
 import difflib, json, sys, unicodedata, openpyxl
 
-CHOICE = {22: 'Giá 1', 23: 'Giá 1', 24: 'Giá 3', 25: 'Giá 2', 26: 'Giá 1', 27: 'Giá 2', 28: 'Giá 2',
-          29: 'Giá 1', 30: 'Giá 1', 31: 'Giá 2', 32: 'Giá 3', 33: 'Giá 3', 34: 'Giá 3', 35: 'Giá 2'}
+CHOICE = {stt: 'Giá 2' for stt in range(22, 36)}  # dong 1..14 cua file: tat ca lay cot Gia 2
 MANUAL = {13: 21_750_000, 14: 21_340_000, 17: 77_100_000, 18: 15_005_000}
 STT_OFFSET = 21  # dong STT 1 trong file = STT 22 cua bao gia
 

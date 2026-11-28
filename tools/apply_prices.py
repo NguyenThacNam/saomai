@@ -8,7 +8,8 @@
 import difflib, json, sys, unicodedata, openpyxl
 
 CHOICE = {stt: 'Giá 2' for stt in range(22, 36)}  # dong 1..14 cua file: tat ca lay cot Gia 2
-MANUAL = {13: 21_750_000, 14: 21_340_000, 17: 77_100_000, 18: 15_005_000}
+# Theo gia tren link tham khao cot P (sheet BG): inno.com.vn, qatmc.com (kiem tra 28/11/2026)
+MANUAL = {13: 20_900_000, 14: 29_900_000, 17: 119_000_000, 18: 19_900_000}
 STT_OFFSET = 21  # dong STT 1 trong file = STT 22 cua bao gia
 
 def fold(s):

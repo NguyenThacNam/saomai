@@ -1,42 +1,50 @@
 # Cap nhat GIA san pham tren web (chi doi gia; ten, ma hieu, thong so, duong link giu nguyen).
-#  1) File "22 sp.xlsx": dong STT 1..22 tuong ung STT 22..43 cua bao gia; web chi co den STT 35.
-#     Tat ca lay cot Gia 2 (xem CHOICE).
-#  2) MANUAL: gia nhap tay cho cac san pham khong co trong file.
+#  1) File gia moi: khong co tieu de; dong 1..14 tuong ung STT 22..35 cua bao gia
+#     (dong 15..22 la san pham chua co tren web, bo qua). Cot A = ten, cot C va D = 2 muc gia.
+#     Moi san pham chon ngau nhien 1 trong 2 cot, chia DEU (7/7), seed co dinh nen chay lai ra cung ket qua.
+#  2) MANUAL: gia nhap tay cho 4 san pham khong co trong file.
 # Chay SAU tools/extract.py:
 #   python tools/extract.py Bao-gia.xlsx data/products.json
-#   python tools/apply_prices.py "22 sp.xlsx" data/products.json
-import difflib, json, sys, unicodedata, openpyxl
+#   python tools/apply_prices.py "giá mới sp.xlsx" data/products.json
+import difflib, json, random, re, sys, unicodedata, openpyxl
 
-CHOICE = {stt: 'Giá 2' for stt in range(22, 36)}  # dong 1..14 cua file: tat ca lay cot Gia 2
+PRICE_COLS = {3: 'cột C', 4: 'cột D'}
+SEED = 20261130
+FIRST_ROW, LAST_ROW = 1, 14
+STT_OFFSET = 21  # dong 1 trong file = STT 22 cua bao gia
 # Theo gia tren link tham khao cot P (sheet BG): inno.com.vn, qatmc.com (kiem tra 28/11/2026)
 MANUAL = {13: 20_900_000, 14: 29_900_000, 17: 119_000_000, 18: 19_900_000}
-STT_OFFSET = 21  # dong STT 1 trong file = STT 22 cua bao gia
 
 def fold(s):
     s = unicodedata.normalize('NFD', str(s)).replace('đ', 'd').replace('Đ', 'D')
     return ''.join(c for c in s if unicodedata.category(c) != 'Mn').lower()
 
+def to_int(v):
+    if isinstance(v, (int, float)):
+        return int(round(v))
+    digits = re.sub(r'[^0-9]', '', str(v))  # "13.168.197" -> 13168197
+    if not digits:
+        raise ValueError(f'khong doc duoc gia: {v!r}')
+    return int(digits)
+
 src, out = sys.argv[1], sys.argv[2]
 ws = openpyxl.load_workbook(src, data_only=True).worksheets[0]
-cols = {str(ws.cell(1, c).value).strip(): c for c in range(1, ws.max_column + 1)}
 items = json.load(open(out, encoding='utf-8'))
 by_stt = {p['stt']: p for p in items}
 
-for r in range(2, ws.max_row + 1):
-    try:
-        stt = int(ws.cell(r, 1).value) + STT_OFFSET
-    except (TypeError, ValueError):
-        continue
-    p = by_stt.get(stt)
-    if not p:
-        continue
-    name = ws.cell(r, cols['Hạng mục']).value
+rows = list(range(FIRST_ROW, LAST_ROW + 1))
+cols = [list(PRICE_COLS)[i % len(PRICE_COLS)] for i in range(len(rows))]
+random.Random(SEED).shuffle(cols)
+
+for r, col in zip(rows, cols):
+    stt = r + STT_OFFSET
+    p = by_stt[stt]
+    name = ws.cell(r, 1).value
     sim = difflib.SequenceMatcher(None, fold(name), fold(p['name'])).ratio()
     if sim < 0.6:
         sys.exit(f'Dong {r}: "{name}" khong khop san pham STT {stt} "{p["name"]}" -> dung lai')
-    col = CHOICE[stt]
-    old, p['price'] = p['price'], int(round(float(ws.cell(r, cols[col]).value)))
-    print(f"{stt}|{p['name']}|{old}|{col}|{p['price']}")
+    old, p['price'] = p['price'], to_int(ws.cell(r, col).value)
+    print(f"{stt}|{p['name']}|{old}|{PRICE_COLS[col]}|{p['price']}")
 
 for stt, price in MANUAL.items():
     p = by_stt[stt]

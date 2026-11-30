@@ -48,6 +48,7 @@ const groups = categories.map((c) => ({ ...c, items: products.filter((p) => p.ca
   </div>
 
   <div class="wrap">
+    {priceNote && <p class="price-note">{priceNote}</p>}
     <p class="status" id="status" aria-live="polite" hidden></p>
 
     {
@@ -70,7 +71,6 @@ const groups = categories.map((c) => ({ ...c, items: products.filter((p) => p.ca
       <button type="button" class="btn btn-ghost" id="reset">Xem tất cả thiết bị</button>
     </div>
 
-    {priceNote && <p class="price-note">{priceNote}</p>}
   </div>
 </Base>
 
@@ -331,9 +331,12 @@ const groups = categories.map((c) => ({ ...c, items: products.filter((p) => p.ca
     margin-top: 10px;
   }
   .price-note {
-    margin-top: 24px;
+    margin: 20px 0 0;
     color: var(--ink-soft);
-    font-size: 0.9rem;
+    font-size: 0.92rem;
+  }
+  .price-note + .status:not([hidden]) {
+    margin-top: 8px;
   }
 
   @media (max-width: 1060px) {

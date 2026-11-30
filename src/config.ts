@@ -11,4 +11,4 @@ export const company = {
 };
 
 // Dòng chú thích nhỏ dưới giá, ví dụ 'Giá đã gồm VAT' hoặc 'Giá chưa gồm VAT'. Để '' nếu không cần.
-export const priceNote = '';
+export const priceNote = 'Giá chưa thuế và chưa bao gồm lắp đặt vận chuyển';
